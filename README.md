@@ -46,3 +46,7 @@ The release uses the Developer ID certificate in the login keychain and the vari
 1. Change `version` in `package.json` and commit it.
 2. Run `bun release:build`. It builds, signs and notarizes the app.
 3. Run `bun release:publish`. It creates the release on GitHub.
+
+## License
+
+The code is available under the [Apache License 2.0](LICENSE). You may read, change and distribute it if you keep the license and the [NOTICE](NOTICE) file with the link to the original source.
