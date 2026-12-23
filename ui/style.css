@@ -48,6 +48,12 @@ p {
   color: #525252;
 }
 
+#file-name:not(:empty) {
+  margin-right: 8px;
+  color: #0a0a0a;
+  overflow-wrap: anywhere;
+}
+
 p[data-error] {
   color: #b91c1c;
 }

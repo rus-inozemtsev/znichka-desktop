@@ -1,6 +1,8 @@
 /**
  * @see https://v2.tauri.app/develop/calling-rust/
+ * @see https://v2.tauri.app/develop/calling-rust/#accessing-raw-request
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Response/Response
  */
 import { invoke } from "@tauri-apps/api/core";
 import { sealNote } from "./crypto";
@@ -15,6 +17,16 @@ const text = find<HTMLTextAreaElement>("text");
 const link = find<HTMLInputElement>("link");
 const status = find("status");
 const signOut = find("sign-out");
+const fileInput = find<HTMLInputElement>("file");
+const fileName = find("file-name");
+const attachButton = find("attach");
+const removeButton = find("remove");
+
+/** Largest size of a file in a note, in bytes. */
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+/** File that is attached to the note. */
+let file: File | undefined;
 
 /** Number of the latest attempt to create a note. */
 let attempt = 0;
@@ -23,6 +35,27 @@ let attempt = 0;
 function show(message: string, isError = false): void {
   status.textContent = message;
   status.toggleAttribute("data-error", isError);
+}
+
+/** Attaches a file or removes the attached one. Shows an error if the file is too large. */
+function attach(next: File | undefined): void {
+  if (next && next.size > MAX_FILE_SIZE) {
+    show("The file is too large. You can attach up to 5 MB.", true);
+    return;
+  }
+  file = next;
+  fileName.textContent = next?.name ?? "";
+  attachButton.hidden = next !== undefined;
+  removeButton.hidden = next === undefined;
+  text.focus();
+}
+
+/** Attaches the first file of a paste or a drop instead of the default action. */
+function attachFrom(event: Event, data: DataTransfer | null): void {
+  if (data?.files[0]) {
+    event.preventDefault();
+    attach(data.files[0]);
+  }
 }
 
 /** Shows the sign-out button only to a signed-in user. */
@@ -35,12 +68,18 @@ async function refreshAccount(): Promise<boolean> {
 /**
  * Creates a note from the text of the window.
  *
- * - encrypts the text
+ * - does nothing if there is no text and no file
+ * - encrypts the text and the file
  * - saves the note and copies its link
- * - clears the text and shows the link
+ * - clears the note and shows the link
  * - ignores the result if a newer attempt has started
  */
 async function createNote(): Promise<void> {
+  const source = text.value;
+  const attached = file;
+  if (!source.trim() && !attached) {
+    return;
+  }
   attempt += 1;
   const current = attempt;
   link.hidden = true;
@@ -50,13 +89,24 @@ async function createNote(): Promise<void> {
         ? "Creating the link…"
         : "Sign in in the browser to continue.",
     );
-    const source = text.value;
-    const address = await invoke<string>("create_note", {
-      ...(await sealNote(source)),
-    });
+    const { form: note, secret } = await sealNote(source, attached);
+    const encoded = new Response(note);
+    const address = await invoke<string>(
+      "create_note",
+      await encoded.arrayBuffer(),
+      {
+        headers: {
+          "form-type": encoded.headers.get("content-type") ?? "",
+          secret,
+        },
+      },
+    );
     if (current === attempt) {
       if (text.value === source) {
         text.value = "";
+      }
+      if (file === attached) {
+        attach(undefined);
       }
       link.value = address;
       link.hidden = false;
@@ -83,11 +133,33 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
     form.requestSubmit();
+  } else if (event.code === "KeyO") {
+    event.preventDefault();
+    fileInput.click();
   } else if (event.code === "KeyE" && event.shiftKey && !signOut.hidden) {
     event.preventDefault();
     signOut.click();
   }
 });
+
+fileInput.addEventListener("change", () => {
+  attach(fileInput.files?.[0]);
+  fileInput.value = "";
+});
+
+attachButton.addEventListener("click", () => fileInput.click());
+
+removeButton.addEventListener("click", () => attach(undefined));
+
+window.addEventListener("paste", (event) =>
+  attachFrom(event, event.clipboardData),
+);
+
+window.addEventListener("dragover", (event) => event.preventDefault());
+
+window.addEventListener("drop", (event) =>
+  attachFrom(event, event.dataTransfer),
+);
 
 link.addEventListener("focus", () => link.select());
 

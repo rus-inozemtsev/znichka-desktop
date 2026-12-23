@@ -33,7 +33,7 @@ impl fmt::Display for NoteError {
         formatter.write_str(match self {
             Self::SignedOut => "Sign in first",
             Self::SignInCancelled => "You did not finish signing in",
-            Self::TooManyNotes => "Too many unread notes. Wait until they are opened",
+            Self::TooManyNotes => "Too many unread notes or files. Wait until they are opened",
             Self::Offline => "No connection",
             Self::Failed(_) => "Something went wrong",
         })

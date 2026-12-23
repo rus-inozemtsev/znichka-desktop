@@ -1,4 +1,5 @@
 //! @see https://v2.tauri.app/develop/calling-rust/
+//! @see https://v2.tauri.app/develop/calling-rust/#accessing-raw-request
 //! @see https://docs.rs/tauri/latest/tauri/async_runtime/fn.spawn_blocking.html
 //! @see https://ss64.com/mac/open.html
 
@@ -13,7 +14,11 @@ mod notes;
 
 use std::process::Command;
 
-use tauri::{WebviewWindow, async_runtime::spawn_blocking};
+use tauri::{
+    WebviewWindow,
+    async_runtime::spawn_blocking,
+    ipc::{InvokeBody, Request},
+};
 
 use crate::{error::NoteError, notes::Note};
 
@@ -41,20 +46,33 @@ async fn run<T: Send + 'static>(
     result
 }
 
+/// Reads a header of a call from the window.
+fn read_header(request: &Request<'_>, name: &str) -> Result<String, NoteError> {
+    request
+        .headers()
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(Into::into)
+        .ok_or_else(|| NoteError::other(format!("no header {name}")))
+}
+
 /// Saves an encrypted note and copies its link.
 ///
-/// - sends the note to the service, after a sign-in if the user is signed out
+/// - takes the form from the body of the call, its type and the secret from the headers
+/// - sends the form to the service, after a sign-in if the user is signed out
 /// - copies the link with the secret to the clipboard
 /// - returns the link
 #[tauri::command]
-async fn create_note(
-    window: WebviewWindow,
-    id: String,
-    ciphertext: String,
-    secret: String,
-) -> Result<String, NoteError> {
+async fn create_note(window: WebviewWindow, request: Request<'_>) -> Result<String, NoteError> {
+    let InvokeBody::Raw(body) = request.body() else {
+        return Err(NoteError::other("the body is not binary"));
+    };
+    let note = Note {
+        content_type: read_header(&request, "form-type")?,
+        body: body.clone(),
+    };
+    let secret = read_header(&request, "secret")?;
     run(move || {
-        let note = Note { id, ciphertext };
         match notes::save(&note) {
             Err(NoteError::SignedOut) => {
                 account::sign_in(open_url)?;

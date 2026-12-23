@@ -1,8 +1,6 @@
 //! @see https://github.com/rus-inozemtsev/znichka#api
 //! @see https://docs.rs/ureq/latest/ureq/struct.RequestBuilder.html
 
-use serde::Serialize;
-
 use crate::{
     account,
     config::ZNICHKA_URL,
@@ -10,13 +8,12 @@ use crate::{
     http::{CLIENT, convert_error},
 };
 
-/// Encrypted note.
-#[derive(Serialize)]
+/// Encrypted note as the body of a form.
 pub struct Note {
-    /// Identifier that is derived from the secret of the link.
-    pub id: String,
-    /// Encrypted text.
-    pub ciphertext: String,
+    /// Type of the body with the boundary of the form.
+    pub content_type: String,
+    /// Encoded form.
+    pub body: Vec<u8>,
 }
 
 /// Sends a note to the service and returns the status of the answer.
@@ -25,7 +22,8 @@ fn send(note: &Note) -> Result<u16, NoteError> {
     CLIENT
         .post(format!("{ZNICHKA_URL}/api/notes"))
         .header("authorization", format!("Bearer {token}"))
-        .send_json(note)
+        .content_type(&note.content_type)
+        .send(&note.body)
         .map(|answer| answer.status().as_u16())
         .map_err(convert_error)
 }
@@ -68,8 +66,8 @@ mod tests {
         .unwrap();
         assert!(account::is_signed_in());
         let note = |id: &str| Note {
-            id: id.into(),
-            ciphertext: "abc".into(),
+            content_type: "application/json".into(),
+            body: format!(r#"{{"id":"{id}","ciphertext":"abc"}}"#).into_bytes(),
         };
         save(&note("AAAAAAAAAAAAAAAAAAAAAA")).unwrap();
         account::expire_access_token();

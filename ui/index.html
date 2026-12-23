@@ -15,9 +15,16 @@
         maxlength="10000"
         autocomplete="off"
         spellcheck="false"
-        required
         autofocus
       ></textarea>
+      <input id="file" type="file" hidden />
+      <p>
+        <span id="file-name"></span>
+        <button id="attach" type="button" aria-keyshortcuts="Meta+O">
+          Attach a file up to 5 MB <kbd>⌘O</kbd>
+        </button>
+        <button id="remove" type="button" hidden>Remove</button>
+      </p>
       <input id="link" aria-label="Link to the note" readonly hidden />
       <p id="status" role="status">The note opens once, within 7 days.</p>
       <footer>
