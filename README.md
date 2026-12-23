@@ -1,0 +1,46 @@
+# Znichka for Mac
+
+A small window that turns a text into a one-time note of [Znichka](https://github.com/rus-inozemtsev/znichka) and copies its link. It is built with [Tauri](https://v2.tauri.app).
+
+## Use
+
+1. Open the app, type or paste a secret and press `⌘↩`.
+2. The first time, sign in on the page that opens in the browser.
+3. Paste the link to the recipient. The note opens once at <https://znichka.plotno.by>.
+
+The text is encrypted in the window. The service receives only the encrypted text, and the secret stays in the link. The format is described in the [repository of the service](https://github.com/rus-inozemtsev/znichka#how-a-note-is-protected). `ui/crypto.ts` is a copy of `web/lib/crypto.ts` from there, and the tests of both check the same sample note.
+
+The app signs in through the system browser with OAuth and PKCE. The refresh token is in the keychain.
+
+## Development
+
+```bash
+bun install
+bun tauri dev
+```
+
+`ZNICHKA_URL` and `ZNICHKA_AUTH_URL` set other addresses of the services when the app is built.
+
+`bun icons` generates the icons from the ornament in `scripts/icons.ts`.
+
+## Checks
+
+`bun install` sets up a pre-commit hook that checks the window and the scripts with the tools of Bun and the format of the Rust code. Run the same checks by hand:
+
+```bash
+bun run check
+```
+
+Run the tests of the encryption with `bun test`. Run in `src-tauri`:
+
+```bash
+cargo clippy --all-targets -- -D warnings && cargo test
+```
+
+## Release
+
+The release uses the Developer ID certificate in the login keychain and the variables `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` and `APPLE_API_KEY_PATH` from `~/.tauri/sontsa-desktop.env`.
+
+1. Change `version` in `package.json` and commit it.
+2. Run `bun release:build`. It builds, signs and notarizes the app.
+3. Run `bun release:publish`. It creates the release on GitHub.

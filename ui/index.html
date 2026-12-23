@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Znichka</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <form id="form">
+      <textarea
+        id="text"
+        aria-label="Note"
+        placeholder="A password, a code or a secret"
+        maxlength="10000"
+        autocomplete="off"
+        spellcheck="false"
+        required
+        autofocus
+      ></textarea>
+      <input id="link" aria-label="Link to the note" readonly hidden />
+      <p id="status" role="status">The note opens once, within 7 days.</p>
+      <footer>
+        <button id="create" type="submit" title="⌘↩">Copy link</button>
+        <button id="sign-out" type="button" hidden>Sign out</button>
+      </footer>
+    </form>
+  </body>
+</html>

@@ -1,0 +1,94 @@
+//! @see https://v2.tauri.app/develop/calling-rust/
+//! @see https://docs.rs/tauri/latest/tauri/async_runtime/fn.spawn_blocking.html
+//! @see https://ss64.com/mac/open.html
+
+mod account;
+mod callback;
+mod clipboard;
+mod config;
+mod error;
+mod http;
+mod keychain;
+mod notes;
+
+use std::process::Command;
+
+use tauri::{WebviewWindow, async_runtime::spawn_blocking};
+
+use crate::{error::NoteError, notes::Note};
+
+/// Opens an address in the default browser.
+fn open_url(url: &str) -> Result<(), NoteError> {
+    let status = Command::new("/usr/bin/open")
+        .arg(url)
+        .status()
+        .map_err(NoteError::other)?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(NoteError::other("the browser did not open"))
+    }
+}
+
+/// Runs an action on a thread where it can block.
+async fn run<T: Send + 'static>(
+    action: impl FnOnce() -> Result<T, NoteError> + Send + 'static,
+) -> Result<T, NoteError> {
+    let result = spawn_blocking(action).await.map_err(NoteError::other)?;
+    if let Err(NoteError::Failed(details)) = &result {
+        eprintln!("The action failed: {details}");
+    }
+    result
+}
+
+/// Saves an encrypted note and copies its link.
+///
+/// - sends the note to the service, after a sign-in if the user is signed out
+/// - copies the link with the secret to the clipboard
+/// - returns the link
+#[tauri::command]
+async fn create_note(
+    window: WebviewWindow,
+    id: String,
+    ciphertext: String,
+    secret: String,
+) -> Result<String, NoteError> {
+    run(move || {
+        let note = Note { id, ciphertext };
+        match notes::save(&note) {
+            Err(NoteError::SignedOut) => {
+                account::sign_in(open_url)?;
+                window.set_focus().map_err(NoteError::other)?;
+                notes::save(&note)
+            }
+            result => result,
+        }?;
+        let link = notes::link(&secret);
+        clipboard::write_text(&link)?;
+        Ok(link)
+    })
+    .await
+}
+
+/// Returns true if the user is signed in.
+#[tauri::command]
+fn is_signed_in() -> bool {
+    account::is_signed_in()
+}
+
+/// Signs the user out.
+#[tauri::command]
+async fn sign_out() -> Result<(), NoteError> {
+    run(account::sign_out).await
+}
+
+fn main() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            create_note,
+            is_signed_in,
+            sign_out
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

@@ -1,0 +1,37 @@
+[package]
+name = "znichka"
+version = "0.1.0"
+description = "Encrypts a one-time note and copies its link"
+edition = "2024"
+
+[[bin]]
+name = "Znichka"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.23"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSPasteboard",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSString",
+] }
+getrandom = "0.4"
+security-framework = "3"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+tauri = "2"
+ureq = { version = "3", features = ["json"] }
+url = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
