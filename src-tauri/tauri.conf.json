@@ -25,6 +25,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["app", "dmg"],
     "icon": [
       "icons/32x32.png",
@@ -35,6 +36,14 @@
     ],
     "macOS": {
       "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVGQ0QxNDc1NzQzRjlGNjQKUldSa256OTBkUlRONzZXWm1UTno4YTlNQThnMllYUU5DcVlZNWVUSnpEdTVLa3JiQmlQNlBKRFUK",
+      "endpoints": [
+        "https://github.com/rus-inozemtsev/znichka-desktop/releases/latest/download/latest.json"
+      ]
     }
   }
 }

@@ -80,6 +80,13 @@ button[type="submit"] {
   font-weight: 600;
 }
 
+#update {
+  align-self: flex-start;
+  color: #0a0a0a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 kbd {
   margin-left: 4px;
   font: inherit;

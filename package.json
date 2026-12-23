@@ -2,14 +2,14 @@
   "name": "znichka-desktop",
   "private": true,
   "license": "Apache-2.0",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "icons": "bun scripts/icons.ts",
     "build": "bun build ui/index.html --outdir dist --minify",
     "tauri": "tauri",
-    "release:build": "bun --env-file=$HOME/.tauri/sontsa-desktop.env tauri build && bun --env-file=$HOME/.tauri/sontsa-desktop.env scripts/release-files.ts",
-    "release:publish": "git push origin main && gh release create v$npm_package_version src-tauri/target/release/upload/znichka_aarch64.dmg --repo rus-inozemtsev/znichka-desktop --target main --generate-notes",
+    "release:build": "bun --env-file=$HOME/.tauri/znichka-desktop.env tauri build && bun --env-file=$HOME/.tauri/znichka-desktop.env scripts/release-files.ts",
+    "release:publish": "git push origin main && gh release create v$npm_package_version src-tauri/target/release/upload/* --repo rus-inozemtsev/znichka-desktop --target main --generate-notes",
     "check": "bun lint && bun fmt --check && bun check && cargo fmt --check --manifest-path src-tauri/Cargo.toml",
     "prepare": "husky"
   },

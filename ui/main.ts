@@ -21,9 +21,14 @@ const fileInput = find<HTMLInputElement>("file");
 const fileName = find("file-name");
 const attachButton = find("attach");
 const removeButton = find("remove");
+const updateButton = find<HTMLButtonElement>("update");
+const updateLabel = find("update-label");
 
 /** Largest size of a file in a note, in bytes. */
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+/** Interval between checks for updates, in milliseconds. */
+const UPDATE_INTERVAL = 6 * 60 * 60 * 1000;
 
 /** File that is attached to the note. */
 let file: File | undefined;
@@ -63,6 +68,39 @@ async function refreshAccount(): Promise<boolean> {
   const isSignedIn = await invoke<boolean>("is_signed_in");
   signOut.hidden = !isSignedIn;
   return isSignedIn;
+}
+
+/** Looks for a new version and shows the button that installs it. */
+async function findUpdate(): Promise<void> {
+  try {
+    const version = await invoke<string | null>("find_update");
+    updateLabel.textContent = `Update to ${version} and restart`;
+    updateButton.hidden = version === null;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/**
+ * Installs the new version, after which the app restarts.
+ *
+ * - asks to finish the note if the window has one
+ * - blocks the button during the installation
+ * - shows an error if the installation fails
+ */
+async function installUpdate(): Promise<void> {
+  if (text.value.trim() || file) {
+    show("Finish or clear the note first: the app will restart.", true);
+    return;
+  }
+  updateButton.disabled = true;
+  show("Installing the update…");
+  try {
+    await invoke("install_update");
+  } catch (error) {
+    show(String(error), true);
+  }
+  updateButton.disabled = false;
 }
 
 /**
@@ -136,6 +174,9 @@ window.addEventListener("keydown", (event) => {
   } else if (event.code === "KeyO") {
     event.preventDefault();
     fileInput.click();
+  } else if (event.code === "KeyU" && !updateButton.hidden) {
+    event.preventDefault();
+    updateButton.click();
   } else if (event.code === "KeyE" && event.shiftKey && !signOut.hidden) {
     event.preventDefault();
     signOut.click();
@@ -150,6 +191,8 @@ fileInput.addEventListener("change", () => {
 attachButton.addEventListener("click", () => fileInput.click());
 
 removeButton.addEventListener("click", () => attach(undefined));
+
+updateButton.addEventListener("click", () => void installUpdate());
 
 window.addEventListener("paste", (event) =>
   attachFrom(event, event.clipboardData),
@@ -175,3 +218,6 @@ signOut.addEventListener("click", async () => {
 });
 
 void refreshAccount();
+
+void findUpdate();
+setInterval(findUpdate, UPDATE_INTERVAL);

@@ -8,11 +8,13 @@ A small window that turns a text or a small file into a one-time note of [Znichk
 2. The first time, sign in on the page that opens in the browser.
 3. Paste the link to the recipient. The note opens once at <https://znichka.plotno.by>.
 
-Every function works from the keyboard: `⌘↩` creates and copies the link, `⌘O` attaches a file, `⇧⌘E` signs out, `Tab` goes to the last link.
+Every function works from the keyboard: `⌘↩` creates and copies the link, `⌘O` attaches a file, `⌘U` installs an update, `⇧⌘E` signs out, `Tab` goes to the last link.
 
 The text is encrypted in the window. The service receives only the encrypted text, and the secret stays in the link. The format is described in the [repository of the service](https://github.com/rus-inozemtsev/znichka#how-a-note-is-protected). `ui/crypto.ts` is a copy of `web/lib/crypto.ts` from there, and the tests of both check the same sample note.
 
 The app signs in through the system browser with OAuth and PKCE. The refresh token is in the keychain.
+
+The app looks for new versions in the GitHub releases at launch and then at regular intervals. When there is one, the window offers to install it.
 
 ## Development
 
@@ -41,11 +43,11 @@ cargo clippy --all-targets -- -D warnings && cargo test
 
 ## Release
 
-The release uses the Developer ID certificate in the login keychain and the variables `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY` and `APPLE_API_KEY_PATH` from `~/.tauri/sontsa-desktop.env`.
+The release uses the Developer ID certificate in the login keychain and the variables `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_PATH`, `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` from `~/.tauri/znichka-desktop.env`. The last two sign the updates. Installed apps accept only updates with this key, so keep a copy of it.
 
 1. Change `version` in `package.json` and commit it.
 2. Run `bun release:build`. It builds, signs and notarizes the app.
-3. Run `bun release:publish`. It creates the release on GitHub.
+3. Run `bun release:publish`. It creates the release on GitHub, and installed apps find it there.
 
 ## License
 

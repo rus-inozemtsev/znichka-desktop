@@ -11,11 +11,12 @@ mod error;
 mod http;
 mod keychain;
 mod notes;
+mod updates;
 
 use std::process::Command;
 
 use tauri::{
-    WebviewWindow,
+    AppHandle, WebviewWindow,
     async_runtime::spawn_blocking,
     ipc::{InvokeBody, Request},
 };
@@ -94,6 +95,19 @@ fn is_signed_in() -> bool {
     account::is_signed_in()
 }
 
+/// Returns the version of the available update.
+#[tauri::command]
+async fn find_update(app: AppHandle) -> Result<Option<String>, NoteError> {
+    let update = updates::find(&app).await?;
+    Ok(update.map(|update| update.version))
+}
+
+/// Installs the available update and restarts the app.
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), NoteError> {
+    updates::install(&app).await
+}
+
 /// Signs the user out.
 #[tauri::command]
 async fn sign_out() -> Result<(), NoteError> {
@@ -102,8 +116,11 @@ async fn sign_out() -> Result<(), NoteError> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             create_note,
+            find_update,
+            install_update,
             is_signed_in,
             sign_out
         ])
