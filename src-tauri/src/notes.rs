@@ -1,12 +1,17 @@
 //! @see https://github.com/rus-inozemtsev/znichka#api
 //! @see https://docs.rs/ureq/latest/ureq/struct.RequestBuilder.html
 
+use std::time::Duration;
+
 use crate::{
     account,
     config::ZNICHKA_URL,
     error::NoteError,
     http::{CLIENT, convert_error},
 };
+
+/// Longest duration of the request that sends a note.
+const SEND_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// Encrypted note as the body of a form.
 pub struct Note {
@@ -21,6 +26,9 @@ fn send(note: &Note) -> Result<u16, NoteError> {
     let token = account::access_token()?;
     CLIENT
         .post(format!("{ZNICHKA_URL}/api/notes"))
+        .config()
+        .timeout_global(Some(SEND_TIMEOUT))
+        .build()
         .header("authorization", format!("Bearer {token}"))
         .content_type(&note.content_type)
         .send(&note.body)

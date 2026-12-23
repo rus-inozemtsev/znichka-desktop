@@ -6,7 +6,7 @@ import {
   deriveKeys,
   isSecret,
   sealNote,
-  unsealFile,
+  unsealFiles,
   unsealNote,
 } from "../ui/crypto";
 
@@ -16,6 +16,12 @@ const SAMPLE = {
   id: "DbYW-W5JmnsbOnfat5tqhQ",
   ciphertext: "BwcHBwcHBwcHBwcHNE9pOS9G1IPvEtwdpvOzDFk-FfOiNBlGVtYnCBuqimE",
   text: "Знічка ✨",
+};
+
+/** Encrypted file of a client that put a single file in a note. */
+const SINGLE_FILE = {
+  secret: "eKtTwiqIP8Ps3AGt9MftskmrKihvqIAoD_MQnzY6Z1M",
+  sealed: "Ane_pLhGRSW8tnJl9kH27p54Raerguxj_ZbKiNnA7MtbZ7W345UxUwAva_hoNvE9TA",
 };
 
 /** Returns a text field of a form. */
@@ -40,12 +46,13 @@ test("decrypts a note only with its own secret", async () => {
   ).rejects.toThrow();
 });
 
-test("encrypts a file with its name", async () => {
+test("encrypts files with their names", async () => {
   const bytes = crypto.getRandomValues(new Uint8Array(5000));
-  const { form, secret } = await sealNote(
-    "",
+  const { form, secret } = await sealNote("", [
     new File([bytes], "ключ ✨.pem", { type: "text/html" }),
-  );
+    new File([], "empty"),
+    new File(["last"], "ключ ✨.pem"),
+  ]);
   const { key } = await deriveKeys(secret);
   const sealed = await (form.get("file") as File).arrayBuffer();
   expect(Buffer.from(sealed).includes("ключ")).toBe(false);
@@ -53,8 +60,15 @@ test("encrypts a file with its name", async () => {
     false,
   );
 
-  const file = await unsealFile(sealed, key);
-  expect(file.name).toBe("ключ ✨.pem");
+  const files = await unsealFiles(sealed, key);
+  expect(files.map(({ name }) => name)).toEqual([
+    "ключ ✨.pem",
+    "empty",
+    "ключ ✨.pem",
+  ]);
+  expect(files[1].content.size).toBe(0);
+  expect(await files[2].content.text()).toBe("last");
+  const [file] = files;
   expect(file.content.type).toBe("application/octet-stream");
   expect(new Uint8Array(await file.content.arrayBuffer())).toEqual(bytes);
   expect(await unsealNote(field(form, "ciphertext"), key)).toBe("");
@@ -67,6 +81,17 @@ test("keeps the format of the notes", async () => {
   const { id, key } = await deriveKeys(SAMPLE.secret);
   expect(id).toBe(SAMPLE.id);
   expect(await unsealNote(SAMPLE.ciphertext, key)).toBe(SAMPLE.text);
+});
+
+test("decrypts a single file of an earlier client", async () => {
+  const { key } = await deriveKeys(SINGLE_FILE.secret);
+  const sealed = Uint8Array.from(Buffer.from(SINGLE_FILE.sealed, "base64url"));
+  const [file, ...others] = await unsealFiles(sealed.buffer, key);
+  expect(others).toEqual([]);
+  expect(file.name).toBe("ключ.txt");
+  expect(await file.content.text()).toBe("hello");
+  sealed[20] ^= 1;
+  await expect(unsealFiles(sealed.buffer, key)).rejects.toThrow();
 });
 
 test("rejects damaged secrets", () => {

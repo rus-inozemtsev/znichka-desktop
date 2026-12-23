@@ -1,14 +1,14 @@
 # Znichka for Mac
 
-A small window that turns a text or a small file into a one-time note of [Znichka](https://github.com/rus-inozemtsev/znichka) and copies its link. It is built with [Tauri](https://v2.tauri.app).
+A small window that turns a text and small files into a one-time note of [Znichka](https://github.com/rus-inozemtsev/znichka) and copies its link. It is built with [Tauri](https://v2.tauri.app).
 
 ## Use
 
-1. Open the app, type or paste a secret, attach a file if you need one, and press `⌘↩`.
+1. Open the app, type or paste a secret, attach or drop files if you need them, and press `⌘↩`.
 2. The first time, sign in on the page that opens in the browser.
 3. Paste the link to the recipient. The note opens once at <https://znichka.plotno.by>.
 
-Every function works from the keyboard: `⌘↩` creates and copies the link, `⌘O` attaches a file, `⌘U` installs an update, `⇧⌘E` signs out, `Tab` goes to the last link.
+Every function works from the keyboard: `⌘↩` creates and copies the link, `⌘O` attaches files, `⌘U` installs an update, `⇧⌘E` signs out, `Tab` goes to the last link.
 
 The text is encrypted in the window. The service receives only the encrypted text, and the secret stays in the link. The format is described in the [repository of the service](https://github.com/rus-inozemtsev/znichka#how-a-note-is-protected). `ui/crypto.ts` is a copy of `web/lib/crypto.ts` from there, and the tests of both check the same sample note.
 

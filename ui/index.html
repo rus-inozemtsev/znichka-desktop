@@ -17,13 +17,13 @@
         spellcheck="false"
         autofocus
       ></textarea>
-      <input id="file" type="file" hidden />
+      <input id="file" type="file" multiple hidden />
+      <ul id="files" hidden></ul>
       <p>
-        <span id="file-name"></span>
         <button id="attach" type="button" aria-keyshortcuts="Meta+O">
-          Attach a file up to 5 MB <kbd>⌘O</kbd>
+          Attach files <kbd>⌘O</kbd>
         </button>
-        <button id="remove" type="button" hidden>Remove</button>
+        <span id="size">up to 20 MB, or drop them here</span>
       </p>
       <input id="link" aria-label="Link to the note" readonly hidden />
       <button id="update" type="button" aria-keyshortcuts="Meta+U" hidden>
@@ -44,5 +44,6 @@
         </button>
       </footer>
     </form>
+    <p id="drop" hidden>Drop the files to attach them</p>
   </body>
 </html>
