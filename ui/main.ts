@@ -60,6 +60,7 @@ async function createNote(): Promise<void> {
       }
       link.value = address;
       link.hidden = false;
+      text.focus();
       show("The link is copied. It opens once, within 7 days.");
     }
   } catch (error) {
@@ -75,10 +76,16 @@ form.addEventListener("submit", (event) => {
   void createNote();
 });
 
-text.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && event.metaKey) {
+window.addEventListener("keydown", (event) => {
+  if (!event.metaKey) {
+    return;
+  }
+  if (event.key === "Enter") {
     event.preventDefault();
     form.requestSubmit();
+  } else if (event.code === "KeyE" && event.shiftKey && !signOut.hidden) {
+    event.preventDefault();
+    signOut.click();
   }
 });
 
@@ -92,6 +99,7 @@ signOut.addEventListener("click", async () => {
     show(String(error), true);
   }
   await refreshAccount();
+  text.focus();
 });
 
 void refreshAccount();

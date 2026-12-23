@@ -21,8 +21,17 @@
       <input id="link" aria-label="Link to the note" readonly hidden />
       <p id="status" role="status">The note opens once, within 7 days.</p>
       <footer>
-        <button id="create" type="submit" title="⌘↩">Copy link</button>
-        <button id="sign-out" type="button" hidden>Sign out</button>
+        <button id="create" type="submit" aria-keyshortcuts="Meta+Enter">
+          Copy link <kbd>⌘↩</kbd>
+        </button>
+        <button
+          id="sign-out"
+          type="button"
+          aria-keyshortcuts="Meta+Shift+E"
+          hidden
+        >
+          Sign out <kbd>⇧⌘E</kbd>
+        </button>
       </footer>
     </form>
   </body>

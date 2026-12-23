@@ -8,6 +8,8 @@ A small window that turns a text into a one-time note of [Znichka](https://githu
 2. The first time, sign in on the page that opens in the browser.
 3. Paste the link to the recipient. The note opens once at <https://znichka.plotno.by>.
 
+Every function works from the keyboard: `⌘↩` creates and copies the link, `⇧⌘E` signs out, `Tab` goes to the last link.
+
 The text is encrypted in the window. The service receives only the encrypted text, and the secret stays in the link. The format is described in the [repository of the service](https://github.com/rus-inozemtsev/znichka#how-a-note-is-protected). `ui/crypto.ts` is a copy of `web/lib/crypto.ts` from there, and the tests of both check the same sample note.
 
 The app signs in through the system browser with OAuth and PKCE. The refresh token is in the keychain.
