@@ -11,6 +11,7 @@ mod clipboard;
 mod config;
 mod error;
 mod http;
+mod installer;
 mod keychain;
 mod notes;
 mod shortcut;
@@ -18,7 +19,7 @@ mod tray;
 mod updates;
 mod window;
 
-use std::process::Command;
+use std::process::{self, Command};
 
 use tauri::{
     AppHandle, RunEvent, WebviewWindow, WindowEvent,
@@ -29,6 +30,9 @@ use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_window_state::StateFlags;
 
 use crate::{error::NoteError, notes::Note};
+
+/// Language of the questions about the installation.
+const LANGUAGE: &str = "en";
 
 /// Argument with which the system starts the app at login.
 const LOGIN_ARGUMENT: &str = "--login";
@@ -147,10 +151,14 @@ fn main() {
         })
         .setup(|app| {
             let app = app.handle();
+            if installer::move_to_applications(app, LANGUAGE) {
+                process::exit(0);
+            }
             shortcut::start(app);
             tray::create(app)?;
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 window::show(app);
+                installer::offer_removal(app, LANGUAGE);
             }
             Ok(())
         })

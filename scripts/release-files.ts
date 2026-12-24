@@ -1,21 +1,35 @@
 /**
  * Prepares the files of a GitHub release.
  *
+ * - replaces the icon of the volume with an empty one, so that the window of the disk image shows only the name
+ * - adds the layout of the window, because the build does not open Finder to set it
+ * - signs the disk image again
  * - notarizes the disk image and staples the ticket to it
  * - copies the disk image under a name that does not depend on the version
  * - copies the update archive
  * - writes the update manifest with the version, the address and the signature of the archive
  *
  * @see https://v2.tauri.app/plugin/updater/#static-json-file
+ * @see https://ss64.com/mac/hdiutil.html
  * @see https://developer.apple.com/documentation/security/customizing-the-notarization-workflow
  * @see https://bun.sh/docs/runtime/shell
  * @see https://bun.sh/docs/runtime/file-io
  */
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { $ } from "bun";
 import { version } from "../package.json";
 
 const BUNDLE_DIR = "src-tauri/target/release/bundle";
 const UPLOAD_DIR = "src-tauri/target/release/upload";
+
+/** Transparent icon for the volume of the disk image. */
+const VOLUME_ICON = "src-tauri/icons/volume.icns";
+
+/** Finder settings with the size of the window and the places of the icons. */
+const VOLUME_LAYOUT = "src-tauri/icons/volume.DS_Store";
+
 const DOWNLOAD_URL =
   "https://github.com/rus-inozemtsev/znichka-desktop/releases/download";
 
@@ -23,7 +37,28 @@ const diskImage = `${BUNDLE_DIR}/dmg/Znichka_${version}_aarch64.dmg`;
 const archive = `${BUNDLE_DIR}/macos/Znichka.app.tar.gz`;
 const archiveName = `znichka_${version}_aarch64.app.tar.gz`;
 
-const { APPLE_API_KEY_PATH, APPLE_API_KEY, APPLE_API_ISSUER } = process.env;
+const {
+  APPLE_API_KEY_PATH,
+  APPLE_API_KEY,
+  APPLE_API_ISSUER,
+  APPLE_SIGNING_IDENTITY,
+} = process.env;
+
+const workDir = await mkdtemp(join(tmpdir(), "znichka-"));
+const editable = join(workDir, "editable.dmg");
+const volume = join(workDir, "volume");
+await $`hdiutil convert ${diskImage} -format UDRW -o ${editable} -quiet`;
+await $`hdiutil attach ${editable} -mountpoint ${volume} -nobrowse -noautoopen -quiet`;
+try {
+  await $`cp ${VOLUME_ICON} ${volume}/.VolumeIcon.icns`;
+  await $`cp ${VOLUME_LAYOUT} ${volume}/.DS_Store`;
+} finally {
+  await $`hdiutil detach ${volume} -quiet`;
+}
+await $`hdiutil convert ${editable} -format UDZO -imagekey zlib-level=9 -ov -o ${diskImage} -quiet`;
+await $`codesign --force --timestamp --sign ${APPLE_SIGNING_IDENTITY} ${diskImage}`;
+await rm(workDir, { recursive: true });
+
 await $`xcrun notarytool submit ${diskImage} --key ${APPLE_API_KEY_PATH} --key-id ${APPLE_API_KEY} --issuer ${APPLE_API_ISSUER} --wait`;
 await $`xcrun stapler staple ${diskImage}`;
 

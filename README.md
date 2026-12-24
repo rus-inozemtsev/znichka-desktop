@@ -10,6 +10,8 @@ A small window that turns a text and small files into a one-time note of [Znichk
 
 Closing the window hides it, and the app stays in the Dock and in the menu bar. The settings change the global shortcut, turn on the launch at login, sign in or out and check for updates.
 
+If the app runs from the disk image, it offers to move itself to Applications. After that it offers to eject the disk image and move it to the Trash.
+
 Every function works from the keyboard:
 
 | Keys      | Action                            |
