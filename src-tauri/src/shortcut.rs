@@ -33,3 +33,17 @@ pub fn change(app: &AppHandle, text: &str) -> Result<(), String> {
     tray::refresh(app);
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_the_names_of_the_released_versions() {
+        let [action] = OPTIONS.actions else {
+            panic!("the app has one global shortcut");
+        };
+        assert_eq!((action.id, action.key), ("shortcut", "KeyZ"));
+        assert!(matches!(OPTIONS.storage, Storage::File("settings.json")));
+    }
+}

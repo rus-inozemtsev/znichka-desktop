@@ -2,10 +2,11 @@
 //! @see https://v2.tauri.app/develop/calling-rust/
 //! @see https://v2.tauri.app/develop/calling-frontend/
 //! @see https://v2.tauri.app/plugin/autostart/
+//! @see https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.from_config
 
 use plotno_desktop::shortcuts;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::{
@@ -27,6 +28,16 @@ pub struct State {
     shortcut: String,
     is_launched_at_login: bool,
     version: String,
+}
+
+/// Creates the hidden window from the settings of the app.
+///
+/// Call it when the data that the commands of the window read is ready.
+pub fn create(app: &AppHandle) -> tauri::Result<()> {
+    for config in &app.config().app.windows {
+        WebviewWindowBuilder::from_config(app, config)?.build()?;
+    }
+    Ok(())
 }
 
 /// Shows the window over the other apps and gives it the focus.

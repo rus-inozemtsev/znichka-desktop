@@ -11,6 +11,7 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "Znichka",
         "width": 480,
         "height": 420,

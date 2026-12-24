@@ -139,6 +139,7 @@ fn main() {
             shortcuts::start(app, &shortcut::OPTIONS)?;
             menu::create(app)?;
             tray::create(app)?;
+            window::create(app)?;
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 window::show(app);
                 installer::offer_removal(app, LANGUAGE);
