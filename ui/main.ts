@@ -102,6 +102,7 @@ function createRow(file: File): HTMLLIElement {
   name.textContent = file.name;
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "ui-button ui-button-quiet";
   button.textContent = "Remove";
   button.ariaLabel = `Remove ${file.name}`;
   button.addEventListener("click", () => {

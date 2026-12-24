@@ -9,12 +9,17 @@
   <body>
     <header class="window-header" data-tauri-drag-region>
       <span class="window-name" data-tauri-drag-region>Znichka</span>
-      <button id="open-settings" type="button" aria-keyshortcuts="Meta+Comma">
-        Settings <kbd>⌘,</kbd>
+      <button
+        id="open-settings"
+        class="ui-button ui-button-quiet"
+        type="button"
+        aria-keyshortcuts="Meta+Comma"
+      >
+        Settings <kbd class="ui-key">⌘,</kbd>
       </button>
     </header>
     <form id="form">
-      <section>
+      <section id="note">
         <textarea
           id="text"
           aria-label="Note"
@@ -27,74 +32,145 @@
         <input id="file" type="file" multiple hidden />
         <ul id="files" hidden></ul>
         <div id="bar">
-          <button id="attach" type="button" aria-keyshortcuts="Meta+O">
-            Attach files <kbd>⌘O</kbd>
+          <button
+            id="attach"
+            class="ui-button ui-button-quiet"
+            type="button"
+            aria-keyshortcuts="Meta+O"
+          >
+            Attach files <kbd class="ui-key">⌘O</kbd>
           </button>
           <span id="size"></span>
-          <button id="create" type="submit" aria-keyshortcuts="Meta+Enter">
-            Copy link <kbd>⌘↩</kbd>
+          <button
+            id="create"
+            class="ui-button ui-button-primary"
+            type="submit"
+            aria-keyshortcuts="Meta+Enter"
+          >
+            Copy link <kbd class="ui-key">⌘↩</kbd>
           </button>
         </div>
       </section>
-      <input id="link" aria-label="Link to the note" readonly hidden />
+      <input
+        id="link"
+        class="ui-field"
+        aria-label="Link to the note"
+        readonly
+        hidden
+      />
       <p id="status" role="status"></p>
     </form>
-    <dialog id="settings" aria-labelledby="settings-title">
-      <h2 id="settings-title">Settings</h2>
-      <div class="row">
-        <span>Open the window from any app</span>
-        <button id="shortcut" type="button"></button>
+    <dialog
+      id="settings"
+      class="ui-dialog ui-dialog-wide"
+      aria-labelledby="settings-title"
+    >
+      <h2 id="settings-title" class="ui-dialog-title">Settings</h2>
+      <div class="ui-settings">
+        <section>
+          <h3 id="shortcut-title">Open the window from any app</h3>
+          <button
+            id="shortcut"
+            class="ui-button ui-button-secondary"
+            type="button"
+            aria-describedby="shortcut-title"
+          ></button>
+        </section>
+        <section>
+          <label class="option">
+            <input id="autostart" class="ui-checkbox" type="checkbox" />
+            Launch at login
+          </label>
+        </section>
+        <section>
+          <div class="version">
+            <span id="version"></span>
+            <button
+              id="open-docs"
+              class="ui-button ui-button-quiet"
+              type="button"
+            >
+              Docs
+            </button>
+            <button
+              id="check-updates"
+              class="ui-button ui-button-secondary"
+              type="button"
+            >
+              Check for updates
+            </button>
+          </div>
+        </section>
       </div>
-      <label class="row">
-        <span>Launch at login</span>
-        <input id="autostart" type="checkbox" />
-      </label>
-      <div class="row">
-        <span id="version"></span>
-        <span class="actions">
-          <button id="open-docs" type="button">Docs</button>
-          <button id="check-updates" type="button">Check for updates</button>
-        </span>
-      </div>
-      <p id="settings-status" role="status"></p>
-      <form method="dialog">
-        <button type="submit">Done</button>
-        <button id="open-keys" type="button" aria-keyshortcuts="Meta+Slash">
-          Keys <kbd>⌘/</kbd>
+      <p id="settings-status" role="alert"></p>
+      <form class="ui-dialog-buttons" method="dialog">
+        <button class="ui-button ui-button-primary" type="submit">Done</button>
+        <button
+          id="open-keys"
+          class="ui-button ui-button-quiet"
+          type="button"
+          aria-keyshortcuts="Meta+Slash"
+        >
+          Keys <kbd class="ui-key">⌘/</kbd>
         </button>
         <button
           id="open-website"
+          class="ui-button ui-button-quiet"
           type="button"
           aria-keyshortcuts="Meta+Shift+O"
         >
-          Open the website <kbd>⇧⌘O</kbd>
+          Open the website <kbd class="ui-key">⇧⌘O</kbd>
         </button>
       </form>
     </dialog>
-    <dialog id="keys" aria-labelledby="keys-title">
-      <h2 id="keys-title">Keys</h2>
-      <dl>
-        <dt><kbd id="global-key"></kbd></dt>
-        <dd>Open the window from any app</dd>
-        <dt><kbd>⌘↩</kbd></dt>
-        <dd>Create and copy the link</dd>
-        <dt><kbd>⌘N</kbd></dt>
-        <dd>New note</dd>
-        <dt><kbd>⌘O</kbd></dt>
-        <dd>Attach files</dd>
-        <dt><kbd>⌘,</kbd></dt>
-        <dd>Settings</dd>
-        <dt><kbd>⇧⌘O</kbd></dt>
-        <dd>Open the website</dd>
-        <dt><kbd>⌘U</kbd></dt>
-        <dd>Install an update</dd>
-        <dt><kbd>?</kbd> <kbd>⌘/</kbd></dt>
-        <dd>Keys</dd>
-        <dt><kbd>Esc</kbd></dt>
-        <dd>Close or hide the window</dd>
+    <dialog
+      id="keys"
+      class="ui-dialog ui-dialog-wide"
+      aria-labelledby="keys-title"
+    >
+      <h2 id="keys-title" class="ui-dialog-title" tabindex="-1" autofocus>
+        Keys
+      </h2>
+      <dl class="ui-keys">
+        <div>
+          <dt><kbd class="ui-key">⌘N</kbd></dt>
+          <dd>New note</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">⌘↩</kbd></dt>
+          <dd>Create and copy the link</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">⌘O</kbd></dt>
+          <dd>Attach files</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key" id="global-key"></kbd></dt>
+          <dd>Open the window from any app</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">Esc</kbd></dt>
+          <dd>Close or hide the window</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">⌘,</kbd></dt>
+          <dd>Settings</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">⌘U</kbd></dt>
+          <dd>Install an update</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">⇧⌘O</kbd></dt>
+          <dd>Open the website</dd>
+        </div>
+        <div>
+          <dt><kbd class="ui-key">?</kbd><kbd class="ui-key">⌘/</kbd></dt>
+          <dd>Keys</dd>
+        </div>
       </dl>
-      <form method="dialog">
-        <button type="submit">Done</button>
+      <form class="ui-dialog-buttons" method="dialog">
+        <button class="ui-button ui-button-primary" type="submit">Done</button>
       </form>
     </dialog>
     <p id="drop" hidden>Drop the files to attach them</p>
