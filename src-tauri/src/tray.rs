@@ -1,5 +1,7 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://v2.tauri.app/learn/system-tray/
 
+use plotno_desktop::shortcuts;
 use tauri::{
     AppHandle, Manager, Wry, include_image,
     menu::{MenuBuilder, MenuItem, MenuItemBuilder},
@@ -46,8 +48,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
 
 /// Shows the current shortcut in the menu.
 pub fn refresh(app: &AppHandle) {
-    let shortcut = shortcut::current(app).to_string();
-    if let Err(error) = app.state::<NoteItem>().0.set_accelerator(Some(shortcut)) {
+    let shortcut = shortcuts::accelerator(app, shortcut::ID);
+    if let Err(error) = app.state::<NoteItem>().0.set_accelerator(shortcut) {
         eprintln!("Failed to update the menu: {error}");
     }
 }

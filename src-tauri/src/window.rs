@@ -1,7 +1,9 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://v2.tauri.app/develop/calling-rust/
 //! @see https://v2.tauri.app/develop/calling-frontend/
 //! @see https://v2.tauri.app/plugin/autostart/
 
+use plotno_desktop::shortcuts;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt;
@@ -64,7 +66,7 @@ pub fn show_settings(app: &AppHandle) {
 #[tauri::command(async)]
 pub fn get_state(app: AppHandle) -> State {
     State {
-        shortcut: shortcut::current_label(&app),
+        shortcut: shortcuts::label(&app, shortcut::ID).unwrap_or_default(),
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),
     }

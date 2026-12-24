@@ -1,3 +1,4 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://v2.tauri.app/develop/calling-rust/
 //! @see https://v2.tauri.app/develop/calling-rust/#accessing-raw-request
 //! @see https://docs.rs/tauri/latest/tauri/async_runtime/fn.spawn_blocking.html
@@ -8,8 +9,6 @@
 mod clipboard;
 mod config;
 mod error;
-mod http;
-mod installer;
 mod keychain;
 mod menu;
 mod notes;
@@ -19,6 +18,7 @@ mod window;
 
 use std::process::{self, Command};
 
+use plotno_desktop::{installer, shortcuts};
 use tauri::{
     RunEvent, WindowEvent,
     async_runtime::spawn_blocking,
@@ -104,7 +104,6 @@ const UPDATES: plotno_updater::Options = plotno_updater::Options {
 
 fn main() {
     plotno_updater::attach(tauri::Builder::default(), UPDATES)
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![LOGIN_ARGUMENT]),
@@ -137,7 +136,7 @@ fn main() {
                 process::exit(0);
             }
             spawn_blocking(keychain::delete_old_key);
-            shortcut::start(app);
+            shortcuts::start(app, &shortcut::OPTIONS)?;
             menu::create(app)?;
             tray::create(app)?;
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {

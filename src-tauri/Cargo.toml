@@ -13,35 +13,22 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = [
   "std",
   "libc",
-  "NSAlert",
-  "NSApplication",
-  "NSButton",
-  "NSControl",
-  "NSEvent",
   "NSPasteboard",
-  "NSResponder",
-  "NSRunningApplication",
-  "NSView",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
   "std",
-  "NSError",
-  "NSFileManager",
   "NSString",
-  "NSURL",
 ] }
-plist = "1"
+plotno-desktop = { git = "https://github.com/rus-inozemtsev/plotno-desktop", tag = "v0.1.1" }
 plotno-updater = { git = "https://github.com/rus-inozemtsev/plotno-updater", tag = "v0.1.0" }
 security-framework = "3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = ["image-png", "tray-icon"] }
 tauri-plugin-autostart = "2"
-tauri-plugin-global-shortcut = "2"
 tauri-plugin-window-state = "2"
 ureq = "3"
 
