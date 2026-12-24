@@ -1,8 +1,10 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://doc.rust-lang.org/std/fmt/trait.Display.html
 //! @see https://v2.tauri.app/develop/calling-rust/#error-handling
 
 use std::fmt;
 
+use plotno_desktop::error::Error;
 use serde::{Serialize, Serializer};
 
 /// Reason why an action failed.
@@ -20,6 +22,15 @@ impl NoteError {
     /// Wraps an unexpected error.
     pub fn other(error: impl fmt::Display) -> Self {
         Self::Failed(error.to_string())
+    }
+}
+
+impl From<ureq::Error> for NoteError {
+    fn from(error: ureq::Error) -> Self {
+        match Error::from(error) {
+            Error::Offline => Self::Offline,
+            error => Self::other(error),
+        }
     }
 }
 

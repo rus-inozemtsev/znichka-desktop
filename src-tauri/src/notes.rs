@@ -1,13 +1,12 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://github.com/rus-inozemtsev/znichka#api
 //! @see https://docs.rs/ureq/latest/ureq/struct.RequestBuilder.html
 
 use std::time::Duration;
 
-use crate::{
-    config::ZNICHKA_URL,
-    error::NoteError,
-    http::{CLIENT, convert_error},
-};
+use plotno_desktop::http::CLIENT;
+
+use crate::{config::ZNICHKA_URL, error::NoteError};
 
 /// Longest duration of the request that sends a note.
 const SEND_TIMEOUT: Duration = Duration::from_secs(300);
@@ -28,8 +27,7 @@ pub fn save(note: &Note) -> Result<(), NoteError> {
         .timeout_global(Some(SEND_TIMEOUT))
         .build()
         .content_type(&note.content_type)
-        .send(&note.body)
-        .map_err(convert_error)?;
+        .send(&note.body)?;
     match answer.status().as_u16() {
         201 => Ok(()),
         429 => Err(NoteError::TooManyNotes),
