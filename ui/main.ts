@@ -4,6 +4,7 @@
  * @see https://v2.tauri.app/reference/javascript/api/namespacewindow/#isfullscreen
  * @see https://v2.tauri.app/develop/calling-frontend/#event-system
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Window/focus_event
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit
@@ -77,10 +78,18 @@ function show(message: string, isError = false): void {
   status.toggleAttribute("data-error", isError);
 }
 
-/** Shows a message in the settings. */
+/**
+ * Shows a message in the settings.
+ *
+ * - replaces the text
+ * - scrolls the settings to the message
+ */
 function showInSettings(message: string, isError = false): void {
   settingsStatus.textContent = message;
   settingsStatus.toggleAttribute("data-error", isError);
+  if (message) {
+    settingsStatus.scrollIntoView({ block: "nearest" });
+  }
 }
 
 /** Formats a size in kilobytes, or in megabytes if it is at least one. */

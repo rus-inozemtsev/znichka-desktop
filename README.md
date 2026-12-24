@@ -40,7 +40,7 @@ bun tauri dev
 
 `ZNICHKA_URL` sets another address of the service when the app is built.
 
-`ui/plotno.css` holds the design values that all plotno products share.
+`ui/plotno.css` holds the design values and components that all plotno products share.
 
 `bun icons` generates the icons from the ornament in `scripts/icons.ts`.
 
