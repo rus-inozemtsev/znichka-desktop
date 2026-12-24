@@ -16,8 +16,8 @@
   --hover: oklch(95.4% 0.038 75.164); /* orange-100 */
   --danger: oklch(50.5% 0.213 27.518); /* red-700 */
   --mark: oklch(50.5% 0.213 27.518); /* red-700 */
-  --window-name: rgb(0 0 0 / 65.5%);
-  --window-name-inactive: rgb(0 0 0 / 28%);
+  --window-name: rgb(0 0 0 / 65%); /* black */
+  --window-name-inactive: rgb(0 0 0 / 30%); /* black */
 
   --brand: oklch(14.5% 0 none); /* neutral-950 */
   --brand-hover: oklch(26.9% 0 none); /* neutral-800 */
@@ -28,6 +28,12 @@
   --brand-section: oklch(95.4% 0.038 75.164); /* orange-100 */
   --brand-tile: oklch(98% 0.016 73.684); /* orange-50 */
   --brand-stitch: oklch(50.5% 0.213 27.518); /* red-700 */
+  --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
+  --brand-picture: oklch(50.5% 0.213 27.518); /* red-700 */
+  --brand-ground: oklch(14.5% 0 none); /* neutral-950 */
+  --brand-ground-text: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-ground-muted: oklch(86.9% 0.005 56.366); /* stone-300 */
+  --brand-ground-mark: oklch(98% 0.016 73.684); /* orange-50 */
 
   --page-width: 64rem;
   --text-width: 42rem;
@@ -37,7 +43,7 @@
   --sidebar-width: 16rem;
   --bar-height: 3.5rem;
   --window-bar-height: 44px;
-  --window-name-inset: 91px;
+  --window-name-inset: 92px;
   --control-height: 2.25rem;
   --touch-height: 2.75rem;
   --control-radius: 0.5rem;
@@ -60,8 +66,53 @@
   --hover: oklch(26.8% 0.007 34.298); /* stone-800 */
   --danger: oklch(70.4% 0.191 22.216); /* red-400 */
   --mark: oklch(63.7% 0.237 25.331); /* red-500 */
-  --window-name: rgb(255 255 255 / 57.5%);
-  --window-name-inactive: rgb(255 255 255 / 30%);
+  --window-name: rgb(255 255 255 / 60%); /* white */
+  --window-name-inactive: rgb(255 255 255 / 30%); /* white */
+}
+
+/**
+ * Colors of the working part of Kolas and of the Sontsa app.
+ *
+ * - panel holds the board, card lies on it
+ * - faint is quieter than muted
+ * - selected fills the chosen item, selected-line outlines the chosen card
+ */
+:root[data-theme="app-light"] {
+  color-scheme: light;
+
+  --background: oklch(98% 0.016 73.684); /* orange-50 */
+  --panel: #fff; /* white */
+  --card: #fff; /* white */
+  --surface: #fff; /* white */
+  --foreground: oklch(14.5% 0 none); /* neutral-950 */
+  --muted: oklch(43.9% 0 none); /* neutral-600 */
+  --faint: oklch(43.9% 0 none / 85%); /* neutral-600 */
+  --line: oklch(92.2% 0 none); /* neutral-200 */
+  --field: oklch(55.6% 0 none); /* neutral-500 */
+  --hover: oklch(14.5% 0 none / 3%); /* neutral-950 */
+  --selected: oklch(14.5% 0 none / 6%); /* neutral-950 */
+  --selected-line: oklch(14.5% 0 none); /* neutral-950 */
+}
+
+:root[data-theme="app-dark"] {
+  color-scheme: dark;
+
+  --background: oklch(14.5% 0 none); /* neutral-950 */
+  --panel: oklch(20.5% 0 none / 55%); /* neutral-900 */
+  --card: oklch(20.5% 0 none); /* neutral-900 */
+  --surface: oklch(20.5% 0 none); /* neutral-900 */
+  --foreground: oklch(97% 0 none); /* neutral-100 */
+  --muted: oklch(70.8% 0 none); /* neutral-400 */
+  --faint: oklch(70.8% 0 none / 85%); /* neutral-400 */
+  --line: oklch(26.9% 0 none); /* neutral-800 */
+  --field: oklch(55.6% 0 none); /* neutral-500 */
+  --hover: oklch(26.9% 0 none / 60%); /* neutral-800 */
+  --selected: oklch(26.9% 0 none); /* neutral-800 */
+  --selected-line: oklch(97% 0 none); /* neutral-100 */
+  --danger: oklch(70.4% 0.191 22.216); /* red-400 */
+  --mark: oklch(63.7% 0.237 25.331); /* red-500 */
+  --window-name: rgb(255 255 255 / 60%); /* white */
+  --window-name-inactive: rgb(255 255 255 / 30%); /* white */
 }
 
 /** Colors of a product. The product is chosen by the attribute of the html element. */
@@ -71,58 +122,72 @@
   --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
   --brand-text: oklch(50.5% 0.213 27.518); /* red-700 */
   --brand-soft: oklch(93.6% 0.032 17.717); /* red-100 */
-  --brand-line: oklch(80.8% 0.114 19.571); /* red-300 */
+  --brand-line: oklch(86.9% 0.005 56.366); /* stone-300 */
   --brand-section: oklch(97.1% 0.013 17.38); /* red-50 */
   --brand-tile: oklch(50.5% 0.213 27.518); /* red-700 */
   --brand-stitch: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
+  --brand-picture: oklch(50.5% 0.213 27.518); /* red-700 */
 }
 
 :root[data-product="vada"] {
-  --brand: oklch(82.8% 0.111 230.318); /* sky-300 */
-  --brand-hover: oklch(74.6% 0.16 232.661); /* sky-400 */
-  --brand-on: oklch(29.3% 0.066 243.157); /* sky-950 */
+  --brand: oklch(29.3% 0.066 243.157); /* sky-950 */
+  --brand-hover: oklch(39.1% 0.09 240.876); /* sky-900 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
   --brand-text: oklch(44.3% 0.11 240.79); /* sky-800 */
   --brand-soft: oklch(95.1% 0.026 236.824); /* sky-100 */
-  --brand-line: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --brand-line: oklch(86.9% 0.005 56.366); /* stone-300 */
   --brand-section: oklch(97.7% 0.013 236.62); /* sky-50 */
   --brand-tile: oklch(82.8% 0.111 230.318); /* sky-300 */
   --brand-stitch: oklch(29.3% 0.066 243.157); /* sky-950 */
+  --brand-outline: oklch(29.3% 0.066 243.157); /* sky-950 */
+  --brand-picture: oklch(44.3% 0.11 240.79); /* sky-800 */
 }
 
 :root[data-product="znichka"] {
-  --brand: oklch(39.8% 0.195 277.366); /* indigo-800 */
+  --brand: oklch(25.7% 0.09 281.288); /* indigo-950 */
   --brand-hover: oklch(35.9% 0.144 278.697); /* indigo-900 */
   --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
-  --brand-text: oklch(45.7% 0.24 277.023); /* indigo-700 */
+  --brand-text: oklch(39.8% 0.195 277.366); /* indigo-800 */
   --brand-soft: oklch(93% 0.034 272.788); /* indigo-100 */
-  --brand-line: oklch(78.5% 0.115 274.713); /* indigo-300 */
+  --brand-line: oklch(86.9% 0.005 56.366); /* stone-300 */
   --brand-section: oklch(96.2% 0.018 272.314); /* indigo-50 */
   --brand-tile: oklch(39.8% 0.195 277.366); /* indigo-800 */
   --brand-stitch: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-ground: oklch(25.7% 0.09 281.288); /* indigo-950 */
+  --brand-ground-text: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-ground-muted: oklch(87% 0.065 274.039); /* indigo-200 */
+  --brand-ground-mark: oklch(87% 0.065 274.039); /* indigo-200 */
+  --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
+  --brand-picture: oklch(39.8% 0.195 277.366); /* indigo-800 */
 }
 
 :root[data-product="dreva"] {
-  --brand: oklch(50.8% 0.118 165.612); /* emerald-700 */
-  --brand-hover: oklch(43.2% 0.095 166.913); /* emerald-800 */
+  --brand: oklch(26.2% 0.051 172.552); /* emerald-950 */
+  --brand-hover: oklch(37.8% 0.077 168.94); /* emerald-900 */
   --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
   --brand-text: oklch(43.2% 0.095 166.913); /* emerald-800 */
   --brand-soft: oklch(95% 0.052 163.051); /* emerald-100 */
-  --brand-line: oklch(84.5% 0.143 164.978); /* emerald-300 */
+  --brand-line: oklch(86.9% 0.005 56.366); /* stone-300 */
   --brand-section: oklch(97.9% 0.021 166.113); /* emerald-50 */
   --brand-tile: oklch(59.6% 0.145 163.225); /* emerald-600 */
   --brand-stitch: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
+  --brand-picture: oklch(43.2% 0.095 166.913); /* emerald-800 */
 }
 
 :root[data-product="kolas"] {
-  --brand: oklch(82.8% 0.189 84.429); /* amber-400 */
-  --brand-hover: oklch(76.9% 0.188 70.08); /* amber-500 */
-  --brand-on: oklch(27.9% 0.077 45.635); /* amber-950 */
-  --brand-text: oklch(47.3% 0.137 46.201); /* amber-800 */
+  --brand: oklch(14.7% 0.004 49.25); /* stone-950 */
+  --brand-hover: oklch(26.8% 0.007 34.298); /* stone-800 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-text: oklch(14.7% 0.004 49.25); /* stone-950 */
   --brand-soft: oklch(96.2% 0.059 95.617); /* amber-100 */
-  --brand-line: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --brand-line: oklch(86.9% 0.005 56.366); /* stone-300 */
   --brand-section: oklch(98.7% 0.022 95.277); /* amber-50 */
   --brand-tile: oklch(82.8% 0.189 84.429); /* amber-400 */
   --brand-stitch: oklch(44.4% 0.177 26.899); /* red-800 */
+  --brand-outline: oklch(37.4% 0.01 67.558); /* stone-700 */
+  --brand-picture: oklch(44.4% 0.177 26.899); /* red-800 */
 }
 
 :root[data-product="skarb"] {
@@ -135,6 +200,8 @@
   --brand-section: oklch(21.6% 0.006 56.043); /* stone-900 */
   --brand-tile: oklch(21.6% 0.006 56.043); /* stone-900 */
   --brand-stitch: oklch(63.7% 0.237 25.331); /* red-500 */
+  --brand-outline: oklch(55.3% 0.013 58.071); /* stone-500 */
+  --brand-picture: oklch(63.7% 0.237 25.331); /* red-500 */
 }
 
 /** Header of a Mac window with the name of the product drawn like a system title. */
@@ -149,7 +216,7 @@
 
 .window-name {
   color: var(--window-name);
-  font: 700 13px/16px -apple-system;
+  font: 700 14px/20px system-ui;
   letter-spacing: normal;
   -webkit-font-smoothing: auto;
   cursor: default;
@@ -199,9 +266,15 @@
   }
 
   .document > h1 {
-    font-size: 2.25rem;
+    font-size: 1.875rem;
     line-height: 1.25;
     text-wrap: balance;
+  }
+
+  @media (width >= 40rem) {
+    .document > h1 {
+      font-size: 2.25rem;
+    }
   }
 
   .document > h2 {
@@ -256,6 +329,12 @@
   --color-brand-section: var(--brand-section);
   --color-brand-tile: var(--brand-tile);
   --color-brand-stitch: var(--brand-stitch);
+  --color-brand-outline: var(--brand-outline);
+  --color-brand-picture: var(--brand-picture);
+  --color-brand-ground: var(--brand-ground);
+  --color-brand-ground-text: var(--brand-ground-text);
+  --color-brand-ground-muted: var(--brand-ground-muted);
+  --color-brand-ground-mark: var(--brand-ground-mark);
 
   --container-page: var(--page-width);
   --container-text: var(--text-width);
@@ -273,6 +352,15 @@
 
   --font-sans: var(--font-main);
   --font-heading: var(--font-main);
-  --font-weight-medium: 450;
-  --text-xs: 0.8125rem;
+}
+
+/** Accents of the products on the dark working part. */
+:root[data-product="kolas"][data-theme="app-dark"] {
+  --selected-line: oklch(82.8% 0.189 84.429); /* amber-400 */
+}
+
+:root[data-product="sontsa"][data-theme="app-dark"] {
+  --brand-text: oklch(70.4% 0.191 22.216); /* red-400 */
+  --brand-soft: oklch(25.8% 0.092 26.042); /* red-950 */
+  --selected-line: oklch(62.3% 0.214 259.815); /* blue-500 */
 }
