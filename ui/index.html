@@ -7,6 +7,12 @@
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
+    <header class="window-header" data-tauri-drag-region>
+      <span class="window-name" data-tauri-drag-region>Znichka</span>
+      <button id="open-settings" type="button" aria-keyshortcuts="Meta+Comma">
+        Settings <kbd>⌘,</kbd>
+      </button>
+    </header>
     <form id="form">
       <button id="update" type="button" aria-keyshortcuts="Meta+U" hidden>
         <span id="update-label"></span> <kbd>⌘U</kbd>
@@ -34,20 +40,73 @@
         </div>
       </section>
       <input id="link" aria-label="Link to the note" readonly hidden />
-      <footer>
-        <p id="status" role="status">
-          Opens once, within 7 days. Files up to 20 MB.
-        </p>
-        <button
-          id="sign-out"
-          type="button"
-          aria-keyshortcuts="Meta+Shift+E"
-          hidden
-        >
-          Sign out <kbd>⇧⌘E</kbd>
-        </button>
-      </footer>
+      <p id="status" role="status"></p>
     </form>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <div class="row">
+        <span>Open the window from any app</span>
+        <button id="shortcut" type="button"></button>
+      </div>
+      <label class="row">
+        <span>Launch at login</span>
+        <input id="autostart" type="checkbox" />
+      </label>
+      <div class="row">
+        <span id="account"></span>
+        <button
+          id="toggle-account"
+          type="button"
+          aria-keyshortcuts="Meta+Shift+L"
+        ></button>
+      </div>
+      <div class="row">
+        <span id="version"></span>
+        <button id="check-updates" type="button">Check for updates</button>
+      </div>
+      <p id="settings-status" role="status"></p>
+      <form method="dialog">
+        <button type="submit">Done</button>
+        <button id="open-keys" type="button" aria-keyshortcuts="Meta+Slash">
+          Keys <kbd>⌘/</kbd>
+        </button>
+        <button
+          id="open-website"
+          type="button"
+          aria-keyshortcuts="Meta+Shift+O"
+        >
+          Open the website <kbd>⇧⌘O</kbd>
+        </button>
+      </form>
+    </dialog>
+    <dialog id="keys" aria-labelledby="keys-title">
+      <h2 id="keys-title">Keys</h2>
+      <dl>
+        <dt><kbd id="global-key"></kbd></dt>
+        <dd>Open the window from any app</dd>
+        <dt><kbd>⌘↩</kbd></dt>
+        <dd>Create and copy the link</dd>
+        <dt><kbd>⌘N</kbd></dt>
+        <dd>New note</dd>
+        <dt><kbd>⌘O</kbd></dt>
+        <dd>Attach files</dd>
+        <dt><kbd>⌘,</kbd></dt>
+        <dd>Settings</dd>
+        <dt><kbd>⇧⌘L</kbd></dt>
+        <dd>Sign in or sign out</dd>
+        <dt><kbd>⇧⌘O</kbd></dt>
+        <dd>Open the website</dd>
+        <dt><kbd>⌘U</kbd></dt>
+        <dd>Install an update</dd>
+        <dt><kbd>?</kbd> <kbd>⌘/</kbd></dt>
+        <dd>Keys</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>Close or hide the window</dd>
+      </dl>
+      <form method="dialog">
+        <button type="submit">Done</button>
+      </form>
+    </dialog>
     <p id="drop" hidden>Drop the files to attach them</p>
   </body>
 </html>

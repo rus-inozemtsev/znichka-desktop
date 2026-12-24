@@ -1,6 +1,8 @@
 //! @see https://v2.tauri.app/develop/calling-rust/
 //! @see https://v2.tauri.app/develop/calling-rust/#accessing-raw-request
 //! @see https://docs.rs/tauri/latest/tauri/async_runtime/fn.spawn_blocking.html
+//! @see https://v2.tauri.app/plugin/autostart/
+//! @see https://v2.tauri.app/plugin/window-state/
 //! @see https://ss64.com/mac/open.html
 
 mod account;
@@ -11,17 +13,25 @@ mod error;
 mod http;
 mod keychain;
 mod notes;
+mod shortcut;
+mod tray;
 mod updates;
+mod window;
 
 use std::process::Command;
 
 use tauri::{
-    AppHandle, WebviewWindow,
+    AppHandle, RunEvent, WebviewWindow, WindowEvent,
     async_runtime::spawn_blocking,
     ipc::{InvokeBody, Request},
 };
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_window_state::StateFlags;
 
 use crate::{error::NoteError, notes::Note};
+
+/// Argument with which the system starts the app at login.
+const LOGIN_ARGUMENT: &str = "--login";
 
 /// Opens an address in the default browser.
 fn open_url(url: &str) -> Result<(), NoteError> {
@@ -89,12 +99,6 @@ async fn create_note(window: WebviewWindow, request: Request<'_>) -> Result<Stri
     .await
 }
 
-/// Returns true if the user is signed in.
-#[tauri::command]
-fn is_signed_in() -> bool {
-    account::is_signed_in()
-}
-
 /// Returns the version of the available update.
 #[tauri::command]
 async fn find_update(app: AppHandle) -> Result<Option<String>, NoteError> {
@@ -108,22 +112,53 @@ async fn install_update(app: AppHandle) -> Result<(), NoteError> {
     updates::install(&app).await
 }
 
-/// Signs the user out.
-#[tauri::command]
-async fn sign_out() -> Result<(), NoteError> {
-    run(account::sign_out).await
-}
-
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec![LOGIN_ARGUMENT]),
+        ))
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION)
+                .build(),
+        )
         .invoke_handler(tauri::generate_handler![
             create_note,
             find_update,
             install_update,
-            is_signed_in,
-            sign_out
+            window::get_state,
+            window::set_shortcut,
+            window::set_launch_at_login,
+            window::sign_in,
+            window::sign_out,
+            window::open_website,
+            window::dismiss
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                if let Err(error) = window.hide() {
+                    eprintln!("Failed to hide the window: {error}");
+                }
+            }
+        })
+        .setup(|app| {
+            let app = app.handle();
+            shortcut::start(app);
+            tray::create(app)?;
+            if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
+                window::show(app);
+            }
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let RunEvent::Reopen { .. } = event {
+                window::show(app);
+            }
+        });
 }

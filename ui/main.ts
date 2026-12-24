@@ -1,11 +1,17 @@
 /**
  * @see https://v2.tauri.app/develop/calling-rust/
  * @see https://v2.tauri.app/develop/calling-rust/#accessing-raw-request
+ * @see https://v2.tauri.app/reference/javascript/api/namespacewindow/#isfullscreen
+ * @see https://v2.tauri.app/develop/calling-frontend/#event-system
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Response/Response
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop
  */
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { sealNote } from "./crypto";
 
 /** Finds an element of the window by its identifier. */
@@ -17,7 +23,6 @@ const form = find<HTMLFormElement>("form");
 const text = find<HTMLTextAreaElement>("text");
 const link = find<HTMLInputElement>("link");
 const status = find("status");
-const signOut = find("sign-out");
 const fileInput = find<HTMLInputElement>("file");
 const fileList = find("files");
 const fileSize = find("size");
@@ -25,6 +30,34 @@ const attachButton = find("attach");
 const dropHint = find("drop");
 const updateButton = find<HTMLButtonElement>("update");
 const updateLabel = find("update-label");
+const settings = find<HTMLDialogElement>("settings");
+const settingsStatus = find("settings-status");
+const shortcutButton = find("shortcut");
+const autostart = find<HTMLInputElement>("autostart");
+const account = find("account");
+const accountButton = find<HTMLButtonElement>("toggle-account");
+const versionLabel = find("version");
+const checkButton = find<HTMLButtonElement>("check-updates");
+const keys = find<HTMLDialogElement>("keys");
+const globalKey = find("global-key");
+
+/** State of the app. */
+interface AppState {
+  shortcut: string;
+  isSignedIn: boolean;
+  isLaunchedAtLogin: boolean;
+  version: string;
+}
+
+/** Actions that the menu bar icon and the global shortcut request. */
+const ACTIONS: Record<string, () => void> = {
+  note: startNote,
+  settings: openSettings,
+  updates: () => {
+    openSettings();
+    void checkUpdates();
+  },
+};
 
 /** Number of bytes in a megabyte. */
 const MEGABYTE = 1024 * 1024;
@@ -54,6 +87,12 @@ let attempt = 0;
 function show(message: string, isError = false): void {
   status.textContent = message;
   status.toggleAttribute("data-error", isError);
+}
+
+/** Shows a message in the settings. */
+function showInSettings(message: string, isError = false): void {
+  settingsStatus.textContent = message;
+  settingsStatus.toggleAttribute("data-error", isError);
 }
 
 /** Formats a size in kilobytes, or in megabytes if it is at least one. */
@@ -153,22 +192,188 @@ function handleDrag(event: DragEvent): void {
   dragTimer = setTimeout(finishDrag, DRAG_TIMEOUT);
 }
 
-/** Shows the sign-out button only to a signed-in user. */
-async function refreshAccount(): Promise<boolean> {
-  const isSignedIn = await invoke<boolean>("is_signed_in");
-  signOut.hidden = !isSignedIn;
-  return isSignedIn;
+/** Loads the state of the app and shows it in the settings and in the list of keys. */
+async function refreshState(): Promise<AppState> {
+  const state = await invoke<AppState>("get_state");
+  shortcutButton.textContent = state.shortcut;
+  globalKey.textContent = state.shortcut;
+  autostart.checked = state.isLaunchedAtLogin;
+  account.textContent = state.isSignedIn
+    ? "You are signed in"
+    : "Sign in to create links";
+  accountButton.textContent = state.isSignedIn ? "Sign out" : "Sign in";
+  versionLabel.textContent = `Version ${state.version}`;
+  return state;
 }
 
-/** Looks for a new version and shows the button that installs it. */
-async function findUpdate(): Promise<void> {
+/** Shows what the window does, how to open it and when the sign-in is needed. */
+async function showHint(): Promise<void> {
+  const { shortcut, isSignedIn } = await refreshState();
+  show(
+    `A link opens once, within 7 days. ${shortcut} opens this window from any app.${
+      isSignedIn ? "" : " The first link asks you to sign in in the browser."
+    }`,
+  );
+}
+
+/** Opens the settings instead of the list of keys. */
+function openSettings(): void {
+  keys.close();
+  if (!settings.open) {
+    showInSettings("");
+    settings.showModal();
+  }
+  void refreshState();
+}
+
+/** Opens the list of keys instead of the settings. */
+function openKeys(): void {
+  settings.close();
+  if (!keys.open) {
+    keys.showModal();
+  }
+}
+
+/** Hides the last link and moves the focus to the note. */
+function startNote(): void {
+  settings.close();
+  keys.close();
+  link.hidden = true;
+  text.focus();
+}
+
+/** Signs the user in or out. */
+async function toggleAccount(): Promise<void> {
+  accountButton.disabled = true;
+  const report = settings.open ? showInSettings : show;
   try {
-    const version = await invoke<string | null>("find_update");
-    updateLabel.textContent = `Update to ${version} and restart`;
-    updateButton.hidden = version === null;
+    const { isSignedIn } = await refreshState();
+    report(isSignedIn ? "" : "Sign in in the browser to continue.");
+    await invoke(isSignedIn ? "sign_out" : "sign_in");
+    report(isSignedIn ? "Signed out." : "Signed in.");
+  } catch (error) {
+    report(String(error), true);
+  }
+  accountButton.disabled = false;
+  await refreshState();
+}
+
+/** Signs the user out if they are signed in. */
+async function signOut(): Promise<void> {
+  if ((await refreshState()).isSignedIn) {
+    await toggleAccount();
+  }
+}
+
+/** Opens the website in the browser. */
+async function openWebsite(): Promise<void> {
+  try {
+    await invoke("open_website");
+  } catch (error) {
+    show(String(error), true);
+  }
+}
+
+/** Turns the launch at login on or off. */
+async function changeAutostart(): Promise<void> {
+  try {
+    await invoke("set_launch_at_login", { isEnabled: autostart.checked });
+    showInSettings("");
+  } catch (error) {
+    showInSettings(String(error), true);
+  }
+  await refreshState();
+}
+
+/** Starts waiting for a new global shortcut. */
+function startRecording(): void {
+  shortcutButton.toggleAttribute("data-recording", true);
+  shortcutButton.textContent = "Press the keys";
+  showInSettings("");
+}
+
+/** Stops waiting for a new global shortcut and shows the current one. */
+function stopRecording(): void {
+  if (shortcutButton.hasAttribute("data-recording")) {
+    shortcutButton.removeAttribute("data-recording");
+    void refreshState();
+  }
+}
+
+/**
+ * Takes the new global shortcut from the pressed keys.
+ *
+ * - waits until a key that is not a modifier is pressed
+ * - leaves the shortcut unchanged if the key is Escape or Tab
+ * - replaces the shortcut, or shows why it is not possible
+ */
+async function recordShortcut(event: KeyboardEvent): Promise<void> {
+  if (["Control", "Alt", "Shift", "Meta"].includes(event.key)) {
+    return;
+  }
+  if (event.code === "Tab") {
+    stopRecording();
+    return;
+  }
+  event.preventDefault();
+  if (event.code !== "Escape") {
+    const shortcut = [
+      event.ctrlKey && "Control",
+      event.altKey && "Alt",
+      event.shiftKey && "Shift",
+      event.metaKey && "Super",
+      event.code,
+    ]
+      .filter(Boolean)
+      .join("+");
+    try {
+      await invoke("set_shortcut", { shortcut });
+      showInSettings("");
+    } catch (error) {
+      showInSettings(String(error), true);
+    }
+  }
+  stopRecording();
+}
+
+/** Marks the document while the window fills the screen and has no buttons. */
+async function refreshFullscreen(): Promise<void> {
+  const isFullscreen = await getCurrentWindow().isFullscreen();
+  document.documentElement.toggleAttribute("data-fullscreen", isFullscreen);
+}
+
+/** Looks for a new version, shows the button that installs it and returns its number. */
+async function findUpdate(): Promise<string | null> {
+  const version = await invoke<string | null>("find_update");
+  updateLabel.textContent = `Update to ${version} and restart`;
+  updateButton.hidden = version === null;
+  return version;
+}
+
+/** Looks for a new version without messages. */
+async function findUpdateSilently(): Promise<void> {
+  try {
+    await findUpdate();
   } catch (error) {
     console.error(error);
   }
+}
+
+/** Looks for a new version and shows the result in the settings. */
+async function checkUpdates(): Promise<void> {
+  checkButton.disabled = true;
+  showInSettings("Looking for a new version…");
+  try {
+    const version = await findUpdate();
+    showInSettings(
+      version
+        ? `Version ${version} is available. Close the settings and press ⌘U.`
+        : "You have the latest version.",
+    );
+  } catch (error) {
+    showInSettings(String(error), true);
+  }
+  checkButton.disabled = false;
 }
 
 /**
@@ -213,7 +418,7 @@ async function createNote(): Promise<void> {
   link.hidden = true;
   try {
     show(
-      (await refreshAccount())
+      (await refreshState()).isSignedIn
         ? "Creating the link…"
         : "Sign in in the browser to continue.",
     );
@@ -246,7 +451,7 @@ async function createNote(): Promise<void> {
       show(String(error), true);
     }
   }
-  await refreshAccount();
+  await refreshState();
 }
 
 form.addEventListener("submit", (event) => {
@@ -254,22 +459,66 @@ form.addEventListener("submit", (event) => {
   void createNote();
 });
 
-window.addEventListener("keydown", (event) => {
+/**
+ * Finds the action of a key.
+ *
+ * - identifies a letter by its position, so that every keyboard layout works
+ * - returns the actions of the note only while no dialog is open
+ */
+function findAction(event: KeyboardEvent): (() => void) | undefined {
+  const isDialogOpen = settings.open || keys.open;
+  const isField =
+    event.target instanceof HTMLElement &&
+    event.target.matches("textarea, input:not([type=checkbox])");
   if (!event.metaKey) {
-    return;
+    if (event.key === "Escape" && !isDialogOpen) {
+      return () => void invoke("dismiss");
+    }
+    return event.code === "Slash" && event.shiftKey && !isField
+      ? openKeys
+      : undefined;
+  }
+  if (event.shiftKey) {
+    return {
+      KeyL: () => void toggleAccount(),
+      KeyE: () => void signOut(),
+      KeyO: () => void openWebsite(),
+      Slash: openKeys,
+    }[event.code];
+  }
+  const action = { Comma: openSettings, Slash: openKeys, KeyN: startNote }[
+    event.code
+  ];
+  if (action || isDialogOpen) {
+    return action;
   }
   if (event.key === "Enter") {
+    return () => form.requestSubmit();
+  }
+  return {
+    KeyO: () => fileInput.click(),
+    KeyU: () => {
+      if (!updateButton.hidden) {
+        updateButton.click();
+      }
+    },
+  }[event.code];
+}
+
+window.addEventListener("keydown", (event) => {
+  if (event.isComposing) {
+    return;
+  }
+  if (shortcutButton.hasAttribute("data-recording")) {
+    void recordShortcut(event);
+    return;
+  }
+  const action = findAction(event);
+  if (action) {
     event.preventDefault();
-    form.requestSubmit();
-  } else if (event.code === "KeyO") {
-    event.preventDefault();
-    fileInput.click();
-  } else if (event.code === "KeyU" && !updateButton.hidden) {
-    event.preventDefault();
-    updateButton.click();
-  } else if (event.code === "KeyE" && event.shiftKey && !signOut.hidden) {
-    event.preventDefault();
-    signOut.click();
+    if (!event.repeat) {
+      action();
+    }
   }
 });
 
@@ -295,18 +544,39 @@ window.addEventListener("drop", handleDrag);
 
 link.addEventListener("focus", () => link.select());
 
-signOut.addEventListener("click", async () => {
-  try {
-    await invoke("sign_out");
-    show("Signed out.");
-  } catch (error) {
-    show(String(error), true);
-  }
-  await refreshAccount();
-  text.focus();
+find("open-settings").addEventListener("click", openSettings);
+
+find("open-keys").addEventListener("click", openKeys);
+
+find("open-website").addEventListener("click", () => void openWebsite());
+
+shortcutButton.addEventListener("click", startRecording);
+
+shortcutButton.addEventListener("blur", stopRecording);
+
+autostart.addEventListener("change", () => void changeAutostart());
+
+accountButton.addEventListener("click", () => void toggleAccount());
+
+checkButton.addEventListener("click", () => void checkUpdates());
+
+for (const dialog of [settings, keys]) {
+  dialog.addEventListener("close", () => text.focus());
+}
+
+window.addEventListener("blur", () => {
+  document.documentElement.dataset.window = "inactive";
 });
 
-void refreshAccount();
+window.addEventListener("focus", () => {
+  delete document.documentElement.dataset.window;
+});
 
-void findUpdate();
-setInterval(findUpdate, UPDATE_INTERVAL);
+window.addEventListener("resize", () => void refreshFullscreen());
+
+void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
+
+void showHint();
+
+void findUpdateSilently();
+setInterval(findUpdateSilently, UPDATE_INTERVAL);

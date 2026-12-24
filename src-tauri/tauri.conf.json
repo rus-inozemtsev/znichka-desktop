@@ -12,10 +12,17 @@
     "windows": [
       {
         "title": "Znichka",
-        "width": 460,
-        "height": 400,
+        "width": 480,
+        "height": 420,
         "minWidth": 360,
-        "minHeight": 320,
+        "minHeight": 340,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 16, "y": 24 },
+        "backgroundColor": "#fff7ed",
+        "theme": "Light",
+        "center": true,
+        "visible": false,
         "dragDropEnabled": false
       }
     ],
