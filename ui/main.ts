@@ -35,9 +35,6 @@ const MAX_TOTAL_SIZE = 20 * MEGABYTE;
 /** Largest number of files in a note. */
 const MAX_FILES = 100;
 
-/** Text next to the button while there are no files. */
-const SIZE_HINT = fileSize.textContent;
-
 /** Time without drag events after which the drag is over, in milliseconds. */
 const DRAG_TIMEOUT = 500;
 
@@ -84,7 +81,9 @@ function createRow(file: File): HTMLLIElement {
     setFiles(files.filter((item) => item !== file));
     text.focus();
   });
-  row.append(name, formatSize(file.size), button);
+  const size = document.createElement("small");
+  size.textContent = formatSize(file.size);
+  row.append(name, size, button);
   return row;
 }
 
@@ -95,8 +94,8 @@ function setFiles(next: File[]): void {
   fileList.hidden = files.length === 0;
   fileSize.textContent =
     files.length === 0
-      ? SIZE_HINT
-      : `${formatSize(totalSize(files))} of ${formatSize(MAX_TOTAL_SIZE)}`;
+      ? ""
+      : `${(totalSize(files) / MEGABYTE).toFixed(1)} / ${MAX_TOTAL_SIZE / MEGABYTE} MB`;
 }
 
 /** Attaches files. Shows an error if there are too many or they are too large. */
