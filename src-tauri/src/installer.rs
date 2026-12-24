@@ -16,10 +16,10 @@ use std::{
     time::Duration,
 };
 
-use objc2::MainThreadMarker;
+use objc2::{MainThreadMarker, rc::Retained};
 use objc2_app_kit::{
-    NSAlert, NSAlertFirstButtonReturn, NSApplication, NSApplicationActivationOptions,
-    NSRunningApplication,
+    NSAlert, NSAlertSecondButtonReturn, NSApplication, NSApplicationActivationOptions,
+    NSEventModifierFlags, NSRunningApplication,
 };
 use objc2_foundation::{NSFileManager, NSString, NSURL};
 use serde::Deserialize;
@@ -284,25 +284,39 @@ fn install(bundle: &Path, folder: &Path) -> Result<PathBuf, Failure> {
     result.map(|_| target)
 }
 
-/// Shows a message with one or two buttons and returns true if the first one is pressed.
+/// Shows a question and returns true if the user agrees.
 ///
 /// - puts the app in front of the other apps
-/// - assigns Return to the first button and Escape to the second one
-fn ask(title: &str, text: &str, accept: &str, decline: Option<&str>) -> bool {
+/// - assigns Return to the refusal and Command-Return to the consent
+fn ask(title: &str, text: &str, accept: &str, decline: &str) -> bool {
     let Some(thread) = MainThreadMarker::new() else {
         return false;
     };
+    let alert = create_alert(thread, title, text);
+    alert.addButtonWithTitle(&NSString::from_str(decline));
+    let button = alert.addButtonWithTitle(&NSString::from_str(accept));
+    button.setKeyEquivalent(&NSString::from_str("\r"));
+    button.setKeyEquivalentModifierMask(NSEventModifierFlags::Command);
+    alert.runModal() == NSAlertSecondButtonReturn
+}
+
+/// Shows a message with a button that closes it.
+fn notify(title: &str, text: &str, close: &str) {
+    if let Some(thread) = MainThreadMarker::new() {
+        let alert = create_alert(thread, title, text);
+        alert.addButtonWithTitle(&NSString::from_str(close));
+        alert.runModal();
+    }
+}
+
+/// Creates a message without buttons and puts the app in front of the other apps.
+fn create_alert(thread: MainThreadMarker, title: &str, text: &str) -> Retained<NSAlert> {
     let alert = NSAlert::new(thread);
     alert.setMessageText(&NSString::from_str(title));
     alert.setInformativeText(&NSString::from_str(text));
-    alert.addButtonWithTitle(&NSString::from_str(accept));
-    if let Some(decline) = decline {
-        let button = alert.addButtonWithTitle(&NSString::from_str(decline));
-        button.setKeyEquivalent(&NSString::from_str("\u{1b}"));
-    }
     #[allow(deprecated)]
     NSApplication::sharedApplication(thread).activateIgnoringOtherApps(true);
-    alert.runModal() == NSAlertFirstButtonReturn
+    alert
 }
 
 /// Returns the name of the app for the user.
@@ -358,7 +372,7 @@ pub fn move_to_applications(app: &AppHandle, language: &str) -> bool {
         &fill(texts.move_title),
         &fill(texts.move_text),
         texts.move_button,
-        Some(texts.not_now),
+        texts.not_now,
     ) {
         return false;
     }
@@ -366,11 +380,10 @@ pub fn move_to_applications(app: &AppHandle, language: &str) -> bool {
         .and_then(|target| run("/usr/bin/open", &["-n".as_ref(), target.as_ref()]));
     if let Err(error) = &result {
         eprintln!("Failed to move the app: {}", error.0);
-        ask(
+        notify(
             &fill(texts.move_title),
             &fill(texts.move_failed),
             texts.close,
-            None,
         );
     }
     result.is_ok()
@@ -414,7 +427,7 @@ pub fn offer_removal(app: &AppHandle, language: &str) {
                 texts.trash_title,
                 &texts.trash_text.replace("{}", &name),
                 texts.trash_button,
-                Some(texts.keep),
+                texts.keep,
             );
             if !is_accepted {
                 let result = kept
@@ -432,7 +445,7 @@ pub fn offer_removal(app: &AppHandle, language: &str) {
                 };
                 eprintln!("Failed to remove the disk image: {}", error.0);
                 let _ = handle.run_on_main_thread(|| {
-                    ask(texts.trash_title, texts.trash_failed, texts.close, None);
+                    notify(texts.trash_title, texts.trash_failed, texts.close);
                 });
             });
         });
@@ -440,4 +453,22 @@ pub fn offer_removal(app: &AppHandle, language: &str) {
             eprintln!("Failed to show the question: {error}");
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "needs an attached disk image in INSTALLER_FILE and INSTALLER_VOLUME"]
+    fn ejects_and_trashes_a_disk_image() {
+        let installer = Installer {
+            file: env::var_os("INSTALLER_FILE").unwrap().into(),
+            volume: env::var_os("INSTALLER_VOLUME").unwrap().into(),
+            bundle: PathBuf::new(),
+        };
+        remove(&installer).unwrap();
+        assert!(!installer.file.exists());
+        assert!(!installer.volume.exists());
+    }
 }
