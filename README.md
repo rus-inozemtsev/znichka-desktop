@@ -5,10 +5,9 @@ A small window that turns a text and small files into a one-time note of [Znichk
 ## Use
 
 1. Press `⌃⌥⌘Z` in any app or open Znichka from the Dock or the menu bar, type or paste a secret, attach or drop files if you need them, and press `⌘↩`.
-2. The first time, sign in on the page that opens in the browser.
-3. Paste the link to the recipient. The note opens once at <https://znichka.plotno.by>.
+2. Paste the link to the recipient. The note opens once at <https://znichka.plotno.by>.
 
-Closing the window hides it, and the app stays in the Dock and in the menu bar. The settings change the global shortcut, turn on the launch at login, sign in or out and check for updates.
+Closing the window hides it, and the app stays in the Dock and in the menu bar. The settings change the global shortcut, turn on the launch at login and check for updates.
 
 If the app runs from the disk image, it offers to move itself to Applications. After that it offers to eject the disk image and move it to the Trash.
 
@@ -21,7 +20,6 @@ Every function works from the keyboard:
 | `⌘N`      | new note                          |
 | `⌘O`      | attach files                      |
 | `⌘,`      | settings                          |
-| `⇧⌘L`     | sign in or sign out               |
 | `⇧⌘O`     | open the website                  |
 | `⌘U`      | install an update                 |
 | `?`, `⌘/` | list of keys                      |
@@ -29,9 +27,9 @@ Every function works from the keyboard:
 
 The text is encrypted in the window. The service receives only the encrypted text, and the secret stays in the link. The format is described in the [repository of the service](https://github.com/rus-inozemtsev/znichka#how-a-note-is-protected). `ui/crypto.ts` is a copy of `web/lib/crypto.ts` from there, and the tests of both check the same sample note.
 
-The app signs in through the system browser with OAuth and PKCE. The refresh token is in the keychain.
+Nobody needs an account. At launch the app deletes the sign-in key that versions before 0.7.0 kept in the keychain.
 
-The app looks for new versions in the GitHub releases at launch and then at regular intervals. When there is one, the window offers to install it.
+The app looks for new versions in the GitHub releases at launch, at regular intervals, after the sleep of the Mac and when the window gets the focus. When there is one, the window offers to install it.
 
 ## Development
 
@@ -40,7 +38,7 @@ bun install
 bun tauri dev
 ```
 
-`ZNICHKA_URL` and `ZNICHKA_AUTH_URL` set other addresses of the services when the app is built.
+`ZNICHKA_URL` sets another address of the service when the app is built.
 
 `ui/plotno.css` holds the design values that all plotno products share.
 

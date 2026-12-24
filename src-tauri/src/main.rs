@@ -5,8 +5,6 @@
 //! @see https://v2.tauri.app/plugin/window-state/
 //! @see https://ss64.com/mac/open.html
 
-mod account;
-mod callback;
 mod clipboard;
 mod config;
 mod error;
@@ -23,7 +21,7 @@ mod window;
 use std::process::{self, Command};
 
 use tauri::{
-    AppHandle, RunEvent, WebviewWindow, WindowEvent,
+    AppHandle, RunEvent, WindowEvent,
     async_runtime::spawn_blocking,
     ipc::{InvokeBody, Request},
 };
@@ -75,11 +73,11 @@ fn read_header(request: &Request<'_>, name: &str) -> Result<String, NoteError> {
 /// Saves an encrypted note and copies its link.
 ///
 /// - takes the form from the body of the call, its type and the secret from the headers
-/// - sends the form to the service, after a sign-in if the user is signed out
+/// - sends the form to the service
 /// - copies the link with the secret to the clipboard
 /// - returns the link
 #[tauri::command]
-async fn create_note(window: WebviewWindow, request: Request<'_>) -> Result<String, NoteError> {
+async fn create_note(request: Request<'_>) -> Result<String, NoteError> {
     let InvokeBody::Raw(body) = request.body() else {
         return Err(NoteError::other("the body is not binary"));
     };
@@ -89,14 +87,7 @@ async fn create_note(window: WebviewWindow, request: Request<'_>) -> Result<Stri
     };
     let secret = read_header(&request, "secret")?;
     run(move || {
-        match notes::save(&note) {
-            Err(NoteError::SignedOut) => {
-                account::sign_in(open_url)?;
-                window.set_focus().map_err(NoteError::other)?;
-                notes::save(&note)
-            }
-            result => result,
-        }?;
+        notes::save(&note)?;
         let link = notes::link(&secret);
         clipboard::write_text(&link)?;
         Ok(link)
@@ -137,8 +128,6 @@ fn main() {
             window::get_state,
             window::set_shortcut,
             window::set_launch_at_login,
-            window::sign_in,
-            window::sign_out,
             window::open_docs,
             window::open_website,
             window::dismiss
@@ -156,6 +145,7 @@ fn main() {
             if installer::move_to_applications(app, LANGUAGE) {
                 process::exit(0);
             }
+            spawn_blocking(keychain::delete_old_key);
             shortcut::start(app);
             menu::create(app)?;
             tray::create(app)?;

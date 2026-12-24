@@ -7,10 +7,9 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::{
-    account,
     config::{DOCS_URL, ZNICHKA_URL},
     error::NoteError,
-    open_url, run, shortcut,
+    open_url, shortcut,
 };
 
 /// Label of the window.
@@ -24,7 +23,6 @@ const ACTION_EVENT: &str = "action";
 #[serde(rename_all = "camelCase")]
 pub struct State {
     shortcut: String,
-    is_signed_in: bool,
     is_launched_at_login: bool,
     version: String,
 }
@@ -72,7 +70,6 @@ pub fn check_updates(app: &AppHandle) {
 pub fn get_state(app: AppHandle) -> State {
     State {
         shortcut: shortcut::current_label(&app),
-        is_signed_in: account::is_signed_in(),
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),
     }
@@ -94,20 +91,6 @@ pub fn set_launch_at_login(app: AppHandle, is_enabled: bool) -> Result<(), NoteE
         launcher.disable()
     }
     .map_err(NoteError::other)
-}
-
-/// Signs the user in through the browser and returns to the window.
-#[tauri::command]
-pub async fn sign_in(app: AppHandle) -> Result<(), NoteError> {
-    run(|| account::sign_in(open_url)).await?;
-    show(&app);
-    Ok(())
-}
-
-/// Signs the user out.
-#[tauri::command]
-pub async fn sign_out() -> Result<(), NoteError> {
-    run(account::sign_out).await
 }
 
 /// Opens the website.

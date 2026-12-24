@@ -8,11 +8,7 @@ use serde::{Serialize, Serializer};
 /// Reason why an action failed.
 #[derive(Debug)]
 pub enum NoteError {
-    /// The user is not signed in.
-    SignedOut,
-    /// The user did not finish the sign-in.
-    SignInCancelled,
-    /// The user has too many unopened notes.
+    /// The sender or the service has reached a limit.
     TooManyNotes,
     /// The service cannot be reached.
     Offline,
@@ -31,9 +27,7 @@ impl fmt::Display for NoteError {
     /// Writes a short text for the window.
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
-            Self::SignedOut => "Sign in first",
-            Self::SignInCancelled => "You did not finish signing in",
-            Self::TooManyNotes => "Too many unread notes or files. Wait until they are opened",
+            Self::TooManyNotes => "Too many notes or files in one day. Please try again later",
             Self::Offline => "No connection",
             Self::Failed(_) => "Something went wrong",
         })

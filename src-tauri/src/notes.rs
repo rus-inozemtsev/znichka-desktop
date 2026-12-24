@@ -4,7 +4,6 @@
 use std::time::Duration;
 
 use crate::{
-    account,
     config::ZNICHKA_URL,
     error::NoteError,
     http::{CLIENT, convert_error},
@@ -21,34 +20,18 @@ pub struct Note {
     pub body: Vec<u8>,
 }
 
-/// Sends a note to the service and returns the status of the answer.
-fn send(note: &Note) -> Result<u16, NoteError> {
-    let token = account::access_token()?;
-    CLIENT
+/// Saves a note in the service.
+pub fn save(note: &Note) -> Result<(), NoteError> {
+    let answer = CLIENT
         .post(format!("{ZNICHKA_URL}/api/notes"))
         .config()
         .timeout_global(Some(SEND_TIMEOUT))
         .build()
-        .header("authorization", format!("Bearer {token}"))
         .content_type(&note.content_type)
         .send(&note.body)
-        .map(|answer| answer.status().as_u16())
-        .map_err(convert_error)
-}
-
-/// Saves a note in the service.
-///
-/// - sends the note
-/// - repeats the request with a new access token if the service rejects the current one
-pub fn save(note: &Note) -> Result<(), NoteError> {
-    let mut status = send(note)?;
-    if status == 401 {
-        account::expire_access_token();
-        status = send(note)?;
-    }
-    match status {
+        .map_err(convert_error)?;
+    match answer.status().as_u16() {
         201 => Ok(()),
-        401 => Err(NoteError::SignedOut),
         429 => Err(NoteError::TooManyNotes),
         status => Err(NoteError::Failed(format!("note status {status}"))),
     }
@@ -64,26 +47,13 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "needs the service and an auth server that signs in without a user"]
-    fn signs_in_and_saves_a_note() {
-        account::sign_in(|page| {
-            let page = page.to_string();
-            std::thread::spawn(move || ureq::get(&page).call().unwrap());
-            Ok(())
-        })
-        .unwrap();
-        assert!(account::is_signed_in());
-        let note = |id: &str| Note {
+    #[ignore = "needs the service"]
+    fn saves_a_note() {
+        let note = Note {
             content_type: "application/json".into(),
-            body: format!(r#"{{"id":"{id}","ciphertext":"abc"}}"#).into_bytes(),
+            body: br#"{"id":"AAAAAAAAAAAAAAAAAAAAAA","ciphertext":"abc"}"#.to_vec(),
         };
-        save(&note("AAAAAAAAAAAAAAAAAAAAAA")).unwrap();
-        account::expire_access_token();
-        save(&note("BBBBBBBBBBBBBBBBBBBBBB")).unwrap();
-        account::sign_out().unwrap();
-        assert!(matches!(
-            save(&note("CCCCCCCCCCCCCCCCCCCCCC")),
-            Err(NoteError::SignedOut)
-        ));
+        save(&note).unwrap();
+        assert!(matches!(save(&note), Err(NoteError::Failed(_))));
     }
 }

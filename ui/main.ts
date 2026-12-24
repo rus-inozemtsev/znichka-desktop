@@ -5,6 +5,7 @@
  * @see https://v2.tauri.app/develop/calling-frontend/#event-system
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Window/focus_event
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Response/Response
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop
@@ -34,8 +35,6 @@ const settings = find<HTMLDialogElement>("settings");
 const settingsStatus = find("settings-status");
 const shortcutButton = find("shortcut");
 const autostart = find<HTMLInputElement>("autostart");
-const account = find("account");
-const accountButton = find<HTMLButtonElement>("toggle-account");
 const versionLabel = find("version");
 const checkButton = find<HTMLButtonElement>("check-updates");
 const keys = find<HTMLDialogElement>("keys");
@@ -44,7 +43,6 @@ const globalKey = find("global-key");
 /** State of the app. */
 interface AppState {
   shortcut: string;
-  isSignedIn: boolean;
   isLaunchedAtLogin: boolean;
   version: string;
 }
@@ -71,8 +69,14 @@ const MAX_FILES = 100;
 /** Time without drag events after which the drag is over, in milliseconds. */
 const DRAG_TIMEOUT = 500;
 
-/** Interval between checks for updates, in milliseconds. */
-const UPDATE_INTERVAL = 6 * 60 * 60 * 1000;
+/** Shortest time between two successful checks for a new version, in milliseconds. */
+const CHECK_INTERVAL = 60 * 60 * 1000;
+
+/** Time between two comparisons of the clock with the last check, in milliseconds. */
+const TICK_INTERVAL = 5 * 60 * 1000;
+
+/** Time of the last successful check for a new version, in milliseconds. */
+let checkedAt = -Infinity;
 
 /** Files that are attached to the note. */
 let files: File[] = [];
@@ -198,21 +202,15 @@ async function refreshState(): Promise<AppState> {
   shortcutButton.textContent = state.shortcut;
   globalKey.textContent = state.shortcut;
   autostart.checked = state.isLaunchedAtLogin;
-  account.textContent = state.isSignedIn
-    ? "You are signed in"
-    : "Sign in to create links";
-  accountButton.textContent = state.isSignedIn ? "Sign out" : "Sign in";
   versionLabel.textContent = `Version ${state.version}`;
   return state;
 }
 
-/** Shows what the window does, how to open it and when the sign-in is needed. */
+/** Shows what the window does and how to open it. */
 async function showHint(): Promise<void> {
-  const { shortcut, isSignedIn } = await refreshState();
+  const { shortcut } = await refreshState();
   show(
-    `A link opens once, within 7 days. ${shortcut} opens this window from any app.${
-      isSignedIn ? "" : " The first link asks you to sign in in the browser."
-    }`,
+    `A link opens once, within 7 days. ${shortcut} opens this window from any app.`,
   );
 }
 
@@ -240,29 +238,6 @@ function startNote(): void {
   keys.close();
   link.hidden = true;
   text.focus();
-}
-
-/** Signs the user in or out. */
-async function toggleAccount(): Promise<void> {
-  accountButton.disabled = true;
-  const report = settings.open ? showInSettings : show;
-  try {
-    const { isSignedIn } = await refreshState();
-    report(isSignedIn ? "" : "Sign in in the browser to continue.");
-    await invoke(isSignedIn ? "sign_out" : "sign_in");
-    report(isSignedIn ? "Signed out." : "Signed in.");
-  } catch (error) {
-    report(String(error), true);
-  }
-  accountButton.disabled = false;
-  await refreshState();
-}
-
-/** Signs the user out if they are signed in. */
-async function signOut(): Promise<void> {
-  if ((await refreshState()).isSignedIn) {
-    await toggleAccount();
-  }
 }
 
 /** Opens a page of the product in the browser. */
@@ -346,13 +321,17 @@ async function refreshFullscreen(): Promise<void> {
 /** Looks for a new version, shows the button that installs it and returns its number. */
 async function findUpdate(): Promise<string | null> {
   const version = await invoke<string | null>("find_update");
+  checkedAt = Date.now();
   updateLabel.textContent = `Update to ${version} and restart`;
   updateButton.hidden = version === null;
   return version;
 }
 
-/** Looks for a new version without messages. */
+/** Looks for a new version without messages if enough time has passed by the clock of the system. */
 async function findUpdateSilently(): Promise<void> {
+  if (updateButton.disabled || Date.now() - checkedAt < CHECK_INTERVAL) {
+    return;
+  }
   try {
     await findUpdate();
   } catch (error) {
@@ -417,12 +396,8 @@ async function createNote(): Promise<void> {
   attempt += 1;
   const current = attempt;
   link.hidden = true;
+  show("Creating the link…");
   try {
-    show(
-      (await refreshState()).isSignedIn
-        ? "Creating the link…"
-        : "Sign in in the browser to continue.",
-    );
     const { form: note, secret } = await sealNote(source, attached);
     const encoded = new Response(note);
     const address = await invoke<string>(
@@ -452,7 +427,6 @@ async function createNote(): Promise<void> {
       show(String(error), true);
     }
   }
-  await refreshState();
 }
 
 form.addEventListener("submit", (event) => {
@@ -481,8 +455,6 @@ function findAction(event: KeyboardEvent): (() => void) | undefined {
   }
   if (event.shiftKey) {
     return {
-      KeyL: () => void toggleAccount(),
-      KeyE: () => void signOut(),
       KeyO: () => void openPage("open_website"),
       Slash: openKeys,
     }[event.code];
@@ -562,8 +534,6 @@ shortcutButton.addEventListener("blur", stopRecording);
 
 autostart.addEventListener("change", () => void changeAutostart());
 
-accountButton.addEventListener("click", () => void toggleAccount());
-
 checkButton.addEventListener("click", () => void checkUpdates());
 
 for (const dialog of [settings, keys]) {
@@ -576,6 +546,7 @@ window.addEventListener("blur", () => {
 
 window.addEventListener("focus", () => {
   delete document.documentElement.dataset.window;
+  void findUpdateSilently();
 });
 
 window.addEventListener("resize", () => void refreshFullscreen());
@@ -585,4 +556,4 @@ void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
 void showHint();
 
 void findUpdateSilently();
-setInterval(findUpdateSilently, UPDATE_INTERVAL);
+setInterval(findUpdateSilently, TICK_INTERVAL);
