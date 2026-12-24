@@ -265,12 +265,13 @@ async function signOut(): Promise<void> {
   }
 }
 
-/** Opens the website in the browser. */
-async function openWebsite(): Promise<void> {
+/** Opens a page of the product in the browser. */
+async function openPage(command: "open_docs" | "open_website"): Promise<void> {
+  const report = settings.open ? showInSettings : show;
   try {
-    await invoke("open_website");
+    await invoke(command);
   } catch (error) {
-    show(String(error), true);
+    report(String(error), true);
   }
 }
 
@@ -482,7 +483,7 @@ function findAction(event: KeyboardEvent): (() => void) | undefined {
     return {
       KeyL: () => void toggleAccount(),
       KeyE: () => void signOut(),
-      KeyO: () => void openWebsite(),
+      KeyO: () => void openPage("open_website"),
       Slash: openKeys,
     }[event.code];
   }
@@ -548,7 +549,12 @@ find("open-settings").addEventListener("click", openSettings);
 
 find("open-keys").addEventListener("click", openKeys);
 
-find("open-website").addEventListener("click", () => void openWebsite());
+find("open-website").addEventListener(
+  "click",
+  () => void openPage("open_website"),
+);
+
+find("open-docs").addEventListener("click", () => void openPage("open_docs"));
 
 shortcutButton.addEventListener("click", startRecording);
 

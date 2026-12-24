@@ -13,6 +13,7 @@ mod error;
 mod http;
 mod installer;
 mod keychain;
+mod menu;
 mod notes;
 mod shortcut;
 mod tray;
@@ -138,6 +139,7 @@ fn main() {
             window::set_launch_at_login,
             window::sign_in,
             window::sign_out,
+            window::open_docs,
             window::open_website,
             window::dismiss
         ])
@@ -155,6 +157,7 @@ fn main() {
                 process::exit(0);
             }
             shortcut::start(app);
+            menu::create(app)?;
             tray::create(app)?;
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 window::show(app);

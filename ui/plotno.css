@@ -19,6 +19,16 @@
   --window-name: rgb(0 0 0 / 65.5%);
   --window-name-inactive: rgb(0 0 0 / 28%);
 
+  --brand: oklch(14.5% 0 none); /* neutral-950 */
+  --brand-hover: oklch(26.9% 0 none); /* neutral-800 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-text: oklch(14.5% 0 none); /* neutral-950 */
+  --brand-soft: oklch(95.4% 0.038 75.164); /* orange-100 */
+  --brand-line: oklch(90.1% 0.076 70.697); /* orange-200 */
+  --brand-section: oklch(95.4% 0.038 75.164); /* orange-100 */
+  --brand-tile: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-stitch: oklch(50.5% 0.213 27.518); /* red-700 */
+
   --page-width: 64rem;
   --text-width: 42rem;
   --dialog-width: 28rem;
@@ -54,6 +64,79 @@
   --window-name-inactive: rgb(255 255 255 / 30%);
 }
 
+/** Colors of a product. The product is chosen by the attribute of the html element. */
+:root[data-product="sontsa"] {
+  --brand: oklch(50.5% 0.213 27.518); /* red-700 */
+  --brand-hover: oklch(44.4% 0.177 26.899); /* red-800 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-text: oklch(50.5% 0.213 27.518); /* red-700 */
+  --brand-soft: oklch(93.6% 0.032 17.717); /* red-100 */
+  --brand-line: oklch(80.8% 0.114 19.571); /* red-300 */
+  --brand-section: oklch(97.1% 0.013 17.38); /* red-50 */
+  --brand-tile: oklch(50.5% 0.213 27.518); /* red-700 */
+  --brand-stitch: oklch(98% 0.016 73.684); /* orange-50 */
+}
+
+:root[data-product="vada"] {
+  --brand: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --brand-hover: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --brand-on: oklch(29.3% 0.066 243.157); /* sky-950 */
+  --brand-text: oklch(44.3% 0.11 240.79); /* sky-800 */
+  --brand-soft: oklch(95.1% 0.026 236.824); /* sky-100 */
+  --brand-line: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --brand-section: oklch(97.7% 0.013 236.62); /* sky-50 */
+  --brand-tile: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --brand-stitch: oklch(29.3% 0.066 243.157); /* sky-950 */
+}
+
+:root[data-product="znichka"] {
+  --brand: oklch(39.8% 0.195 277.366); /* indigo-800 */
+  --brand-hover: oklch(35.9% 0.144 278.697); /* indigo-900 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-text: oklch(45.7% 0.24 277.023); /* indigo-700 */
+  --brand-soft: oklch(93% 0.034 272.788); /* indigo-100 */
+  --brand-line: oklch(78.5% 0.115 274.713); /* indigo-300 */
+  --brand-section: oklch(96.2% 0.018 272.314); /* indigo-50 */
+  --brand-tile: oklch(39.8% 0.195 277.366); /* indigo-800 */
+  --brand-stitch: oklch(98% 0.016 73.684); /* orange-50 */
+}
+
+:root[data-product="dreva"] {
+  --brand: oklch(50.8% 0.118 165.612); /* emerald-700 */
+  --brand-hover: oklch(43.2% 0.095 166.913); /* emerald-800 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-text: oklch(43.2% 0.095 166.913); /* emerald-800 */
+  --brand-soft: oklch(95% 0.052 163.051); /* emerald-100 */
+  --brand-line: oklch(84.5% 0.143 164.978); /* emerald-300 */
+  --brand-section: oklch(97.9% 0.021 166.113); /* emerald-50 */
+  --brand-tile: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --brand-stitch: oklch(98% 0.016 73.684); /* orange-50 */
+}
+
+:root[data-product="kolas"] {
+  --brand: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --brand-hover: oklch(76.9% 0.188 70.08); /* amber-500 */
+  --brand-on: oklch(27.9% 0.077 45.635); /* amber-950 */
+  --brand-text: oklch(47.3% 0.137 46.201); /* amber-800 */
+  --brand-soft: oklch(96.2% 0.059 95.617); /* amber-100 */
+  --brand-line: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --brand-section: oklch(98.7% 0.022 95.277); /* amber-50 */
+  --brand-tile: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --brand-stitch: oklch(44.4% 0.177 26.899); /* red-800 */
+}
+
+:root[data-product="skarb"] {
+  --brand: oklch(50.5% 0.213 27.518); /* red-700 */
+  --brand-hover: oklch(57.7% 0.245 27.325); /* red-600 */
+  --brand-on: oklch(98% 0.016 73.684); /* orange-50 */
+  --brand-text: oklch(70.4% 0.191 22.216); /* red-400 */
+  --brand-soft: oklch(26.8% 0.007 34.298); /* stone-800 */
+  --brand-line: oklch(37.4% 0.01 67.558); /* stone-700 */
+  --brand-section: oklch(21.6% 0.006 56.043); /* stone-900 */
+  --brand-tile: oklch(21.6% 0.006 56.043); /* stone-900 */
+  --brand-stitch: oklch(63.7% 0.237 25.331); /* red-500 */
+}
+
 /** Header of a Mac window with the name of the product drawn like a system title. */
 .window-header {
   display: flex;
@@ -78,6 +161,81 @@
   color: var(--window-name-inactive);
 }
 
+@layer components {
+  /** Long text of a page: legal documents, posts and docs. */
+  .document {
+    font-size: 1.125rem;
+    line-height: 1.625;
+  }
+
+  .document > * {
+    margin: 0;
+  }
+
+  .document > * + * {
+    margin-top: 1rem;
+  }
+
+  .document > h1 + * {
+    margin-top: 1.5rem;
+  }
+
+  .document > * + h2 {
+    margin-top: 2.5rem;
+  }
+
+  .document > * + h3 {
+    margin-top: 2rem;
+  }
+
+  .document > h2 + *,
+  .document > h3 + * {
+    margin-top: 0.5rem;
+  }
+
+  .document > :is(h1, h2, h3) {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .document > h1 {
+    font-size: 2.25rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .document > h2 {
+    font-size: 1.5rem;
+    line-height: 1.333;
+  }
+
+  .document > h3 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .document > ul,
+  .document > ol {
+    padding-left: 1.25rem;
+  }
+
+  .document > ul {
+    list-style: disc;
+  }
+
+  .document > ol {
+    list-style: decimal;
+  }
+
+  .document li + li {
+    margin-top: 0.5rem;
+  }
+
+  .document li::marker {
+    color: var(--brand-text);
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -88,6 +246,16 @@
   --color-hover: var(--hover);
   --color-danger: var(--danger);
   --color-mark: var(--mark);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-on: var(--brand-on);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-brand-section: var(--brand-section);
+  --color-brand-tile: var(--brand-tile);
+  --color-brand-stitch: var(--brand-stitch);
 
   --container-page: var(--page-width);
   --container-text: var(--text-width);

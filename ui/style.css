@@ -236,7 +236,7 @@ dialog::backdrop {
 }
 
 h2 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 18px;
   font-weight: 600;
 }
@@ -265,9 +265,14 @@ h2 {
   accent-color: var(--foreground);
 }
 
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
 #settings-status {
   min-height: 20px;
-  margin: 6px 0;
+  margin: 6px 0 12px;
   font-size: 13px;
 }
 
@@ -281,7 +286,7 @@ dl {
   display: grid;
   gap: 6px 16px;
   grid-template-columns: auto 1fr;
-  margin: 0 0 16px;
+  margin: 0 0 24px;
 }
 
 dd {

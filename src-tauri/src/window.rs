@@ -6,7 +6,12 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt;
 
-use crate::{account, config::ZNICHKA_URL, error::NoteError, open_url, run, shortcut};
+use crate::{
+    account,
+    config::{DOCS_URL, ZNICHKA_URL},
+    error::NoteError,
+    open_url, run, shortcut,
+};
 
 /// Label of the window.
 const LABEL: &str = "main";
@@ -109,6 +114,12 @@ pub async fn sign_out() -> Result<(), NoteError> {
 #[tauri::command(async)]
 pub fn open_website() -> Result<(), NoteError> {
     open_url(ZNICHKA_URL)
+}
+
+/// Opens the documentation.
+#[tauri::command(async)]
+pub fn open_docs() -> Result<(), NoteError> {
+    open_url(DOCS_URL)
 }
 
 /// Hides the app and returns the focus to the previous one.
