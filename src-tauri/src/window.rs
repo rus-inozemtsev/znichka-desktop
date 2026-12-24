@@ -13,7 +13,7 @@ use crate::{
 };
 
 /// Label of the window.
-const LABEL: &str = "main";
+pub const LABEL: &str = "main";
 
 /// Event that asks the window to run an action.
 const ACTION_EVENT: &str = "action";
@@ -58,11 +58,6 @@ pub fn start_note(app: &AppHandle) {
 /// Shows the window with the settings.
 pub fn show_settings(app: &AppHandle) {
     request(app, "settings");
-}
-
-/// Shows the window and looks for a new version.
-pub fn check_updates(app: &AppHandle) {
-    request(app, "updates");
 }
 
 /// Returns the state of the app.

@@ -201,16 +201,6 @@ button[type="submit"]:hover {
   background: color-mix(in srgb, var(--foreground) 80%, transparent);
 }
 
-#update {
-  padding: 6px 12px;
-  background: var(--hover);
-  color: var(--foreground);
-}
-
-#update:hover {
-  background: var(--line);
-}
-
 button kbd {
   margin-left: 3px;
   font: inherit;

@@ -29,7 +29,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .item(&build_item(
             app,
             "Check for Updates…",
-            window::check_updates,
+            plotno_updater::check,
         )?)
         .separator()
         .quit_with_text("Quit Znichka")

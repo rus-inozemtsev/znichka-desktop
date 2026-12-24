@@ -15,13 +15,12 @@ mod menu;
 mod notes;
 mod shortcut;
 mod tray;
-mod updates;
 mod window;
 
 use std::process::{self, Command};
 
 use tauri::{
-    AppHandle, RunEvent, WindowEvent,
+    RunEvent, WindowEvent,
     async_runtime::spawn_blocking,
     ipc::{InvokeBody, Request},
 };
@@ -30,7 +29,7 @@ use tauri_plugin_window_state::StateFlags;
 
 use crate::{error::NoteError, notes::Note};
 
-/// Language of the questions about the installation.
+/// Language of the questions about the installation and of the updates.
 const LANGUAGE: &str = "en";
 
 /// Argument with which the system starts the app at login.
@@ -95,23 +94,17 @@ async fn create_note(request: Request<'_>) -> Result<String, NoteError> {
     .await
 }
 
-/// Returns the version of the available update.
-#[tauri::command]
-async fn find_update(app: AppHandle) -> Result<Option<String>, NoteError> {
-    let update = updates::find(&app).await?;
-    Ok(update.map(|update| update.version))
-}
-
-/// Installs the available update and restarts the app.
-#[tauri::command]
-async fn install_update(app: AppHandle) -> Result<(), NoteError> {
-    updates::install(&app).await
-}
+/// Settings of the updates.
+const UPDATES: plotno_updater::Options = plotno_updater::Options {
+    windows: &[window::LABEL],
+    language: || LANGUAGE,
+    show_window: window::show,
+    website: None,
+};
 
 fn main() {
-    tauri::Builder::default()
+    plotno_updater::attach(tauri::Builder::default(), UPDATES)
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![LOGIN_ARGUMENT]),
@@ -123,8 +116,6 @@ fn main() {
         )
         .invoke_handler(tauri::generate_handler![
             create_note,
-            find_update,
-            install_update,
             window::get_state,
             window::set_shortcut,
             window::set_launch_at_login,

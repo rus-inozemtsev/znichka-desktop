@@ -29,7 +29,7 @@ The text is encrypted in the window. The service receives only the encrypted tex
 
 Nobody needs an account. At launch the app deletes the sign-in key that versions before 0.7.0 kept in the keychain.
 
-The app looks for new versions in the GitHub releases at launch, at regular intervals, after the sleep of the Mac and when the window gets the focus. When there is one, the window offers to install it.
+[plotno-updater](https://github.com/rus-inozemtsev/plotno-updater) looks for new versions in the GitHub releases at launch, at regular intervals, after the sleep of the Mac and when the window gets the focus. When there is one, the window offers to install it, and `⌥⌘U` hides the offer.
 
 ## Development
 

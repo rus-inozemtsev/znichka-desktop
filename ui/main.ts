@@ -29,14 +29,11 @@ const fileList = find("files");
 const fileSize = find("size");
 const attachButton = find("attach");
 const dropHint = find("drop");
-const updateButton = find<HTMLButtonElement>("update");
-const updateLabel = find("update-label");
 const settings = find<HTMLDialogElement>("settings");
 const settingsStatus = find("settings-status");
 const shortcutButton = find("shortcut");
 const autostart = find<HTMLInputElement>("autostart");
 const versionLabel = find("version");
-const checkButton = find<HTMLButtonElement>("check-updates");
 const keys = find<HTMLDialogElement>("keys");
 const globalKey = find("global-key");
 
@@ -51,10 +48,6 @@ interface AppState {
 const ACTIONS: Record<string, () => void> = {
   note: startNote,
   settings: openSettings,
-  updates: () => {
-    openSettings();
-    void checkUpdates();
-  },
 };
 
 /** Number of bytes in a megabyte. */
@@ -68,15 +61,6 @@ const MAX_FILES = 100;
 
 /** Time without drag events after which the drag is over, in milliseconds. */
 const DRAG_TIMEOUT = 500;
-
-/** Shortest time between two successful checks for a new version, in milliseconds. */
-const CHECK_INTERVAL = 60 * 60 * 1000;
-
-/** Time between two comparisons of the clock with the last check, in milliseconds. */
-const TICK_INTERVAL = 5 * 60 * 1000;
-
-/** Time of the last successful check for a new version, in milliseconds. */
-let checkedAt = -Infinity;
 
 /** Files that are attached to the note. */
 let files: File[] = [];
@@ -318,64 +302,13 @@ async function refreshFullscreen(): Promise<void> {
   document.documentElement.toggleAttribute("data-fullscreen", isFullscreen);
 }
 
-/** Looks for a new version, shows the button that installs it and returns its number. */
-async function findUpdate(): Promise<string | null> {
-  const version = await invoke<string | null>("find_update");
-  checkedAt = Date.now();
-  updateLabel.textContent = `Update to ${version} and restart`;
-  updateButton.hidden = version === null;
-  return version;
-}
-
-/** Looks for a new version without messages if enough time has passed by the clock of the system. */
-async function findUpdateSilently(): Promise<void> {
-  if (updateButton.disabled || Date.now() - checkedAt < CHECK_INTERVAL) {
-    return;
-  }
-  try {
-    await findUpdate();
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-/** Looks for a new version and shows the result in the settings. */
-async function checkUpdates(): Promise<void> {
-  checkButton.disabled = true;
-  showInSettings("Looking for a new version…");
-  try {
-    const version = await findUpdate();
-    showInSettings(
-      version
-        ? `Version ${version} is available. Close the settings and press ⌘U.`
-        : "You have the latest version.",
-    );
-  } catch (error) {
-    showInSettings(String(error), true);
-  }
-  checkButton.disabled = false;
-}
-
-/**
- * Installs the new version, after which the app restarts.
- *
- * - asks to finish the note if the window has one
- * - blocks the button during the installation
- * - shows an error if the installation fails
- */
-async function installUpdate(): Promise<void> {
-  if (text.value.trim() || files.length > 0) {
+/** Returns true if the app can restart. The note has to be finished or cleared first. */
+async function prepareRestart(): Promise<boolean> {
+  const isEmpty = !text.value.trim() && files.length === 0;
+  if (!isEmpty) {
     show("Finish or clear the note first: the app will restart.", true);
-    return;
   }
-  updateButton.disabled = true;
-  show("Installing the update…");
-  try {
-    await invoke("install_update");
-  } catch (error) {
-    show(String(error), true);
-  }
-  updateButton.disabled = false;
+  return isEmpty;
 }
 
 /**
@@ -470,11 +403,6 @@ function findAction(event: KeyboardEvent): (() => void) | undefined {
   }
   return {
     KeyO: () => fileInput.click(),
-    KeyU: () => {
-      if (!updateButton.hidden) {
-        updateButton.click();
-      }
-    },
   }[event.code];
 }
 
@@ -501,8 +429,6 @@ fileInput.addEventListener("change", () => {
 });
 
 attachButton.addEventListener("click", () => fileInput.click());
-
-updateButton.addEventListener("click", () => void installUpdate());
 
 window.addEventListener("paste", (event) => {
   if (event.clipboardData?.files.length) {
@@ -534,7 +460,17 @@ shortcutButton.addEventListener("blur", stopRecording);
 
 autostart.addEventListener("change", () => void changeAutostart());
 
-checkButton.addEventListener("click", () => void checkUpdates());
+find("check-updates").addEventListener(
+  "click",
+  () => void invoke("plugin:plotno-updater|check"),
+);
+
+window.addEventListener("plotno-updater:before-restart", (event) => {
+  const { detail } = event as CustomEvent<{
+    waitUntil: (task: Promise<boolean>) => void;
+  }>;
+  detail.waitUntil(prepareRestart());
+});
 
 for (const dialog of [settings, keys]) {
   dialog.addEventListener("close", () => text.focus());
@@ -546,7 +482,6 @@ window.addEventListener("blur", () => {
 
 window.addEventListener("focus", () => {
   delete document.documentElement.dataset.window;
-  void findUpdateSilently();
 });
 
 window.addEventListener("resize", () => void refreshFullscreen());
@@ -554,6 +489,3 @@ window.addEventListener("resize", () => void refreshFullscreen());
 void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
 
 void showHint();
-
-void findUpdateSilently();
-setInterval(findUpdateSilently, TICK_INTERVAL);
