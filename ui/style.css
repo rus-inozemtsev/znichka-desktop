@@ -191,6 +191,7 @@ p[data-error] {
 
 #settings-status:not(:empty) {
   margin-top: 16px;
+  scroll-margin-bottom: 16px;
 }
 
 #keys-title {
