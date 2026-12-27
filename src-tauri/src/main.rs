@@ -1,4 +1,5 @@
 //! @see https://github.com/rus-inozemtsev/plotno-desktop
+//! @see https://github.com/rus-inozemtsev/plotno-updater#other-restarts
 //! @see https://v2.tauri.app/develop/calling-rust/
 //! @see https://v2.tauri.app/develop/calling-rust/#accessing-raw-request
 //! @see https://docs.rs/tauri/latest/tauri/async_runtime/fn.spawn_blocking.html
@@ -19,6 +20,7 @@ mod window;
 use std::process::{self, Command};
 
 use plotno_desktop::{installer, shortcuts};
+use plotno_updater::relaunch::open_after_exit;
 use tauri::{
     RunEvent, WindowEvent,
     async_runtime::spawn_blocking,
@@ -132,7 +134,7 @@ fn main() {
         })
         .setup(|app| {
             let app = app.handle();
-            if installer::move_to_applications(app, LANGUAGE) {
+            if installer::move_to_applications(app, LANGUAGE, open_after_exit) {
                 process::exit(0);
             }
             spawn_blocking(keychain::delete_old_key);
