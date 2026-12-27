@@ -2519,8 +2519,8 @@ dependencies = [
 
 [[package]]
 name = "plotno-updater"
-version = "0.1.0"
-source = "git+https://github.com/rus-inozemtsev/plotno-updater?tag=v0.1.0#0b1c7f4517d6fc0bfb1efcd6ab64f50a3c05793e"
+version = "0.1.1"
+source = "git+https://github.com/rus-inozemtsev/plotno-updater?tag=v0.1.1#0c63b87097081162b57a2b1a94b7508a079c572e"
 dependencies = [
  "serde",
  "serde_json",
