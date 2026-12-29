@@ -22,7 +22,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
   "NSString",
 ] }
 plotno-desktop = { git = "https://github.com/rus-inozemtsev/plotno-desktop", tag = "v0.2.1" }
-plotno-updater = { git = "https://github.com/rus-inozemtsev/plotno-updater", tag = "v0.1.2" }
+plotno-updater = { git = "https://github.com/rus-inozemtsev/plotno-updater", tag = "v0.1.4" }
 security-framework = "3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
